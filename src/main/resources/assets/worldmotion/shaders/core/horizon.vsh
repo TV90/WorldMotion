@@ -7,7 +7,7 @@ uniform sampler2D Sampler2;
 uniform vec3 Haze;
 uniform float Extent;
 out vec4 tint;
-out float limit;
+out vec2 worldXZ;
 out vec2 facade;
 flat out ivec2 origin;
 out vec3 sky;
@@ -19,7 +19,7 @@ void main(){
     int kind=int(Color.a*255.+.5);
     bool building=kind!=0;
     faceLight=kind==6?.13:.92;
-    limit=ground-min(Range.x*.73,432.);
+    worldXZ=Position.xz;
     gl_Position=ProjMat*eye;
     gl_Position.z=min(gl_Position.z,gl_Position.w+.5*ProjMat[3][2])+(building?.00012:.00065);
     sky=texelFetch(Sampler2,ivec2(0,15),0).rgb;

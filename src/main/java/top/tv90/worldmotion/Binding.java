@@ -1,6 +1,10 @@
 package top.tv90.worldmotion;
 
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,21 +53,65 @@ final class Binding {
     final class State {
         private final boolean[] missing=new boolean[positions.length];
         boolean visible=true;
-        void update(ClientLevel level){
-            int lost=0;
-            LevelChunk chunk=null;
-            int cx=0,cz=0;
-            for(int i=0;i<positions.length;i++){
-                var pos=positions[i];
-                if(i==0 || cx!=(pos.getX()>>4) || cz!=(pos.getZ()>>4)){
-                    cx=pos.getX()>>4;cz=pos.getZ()>>4;
-                    chunk=level.getChunkSource().getChunk(cx,cz,ChunkStatus.FULL,false);
-                }
-                // A chunk outside view gives no new evidence. Never request a load or sample placeholder air.
-                if(chunk!=null)missing[i]=!chunk.getBlockState(pos).is(expected[i]);
-                if(missing[i])lost++;
-            }
+        private int lost;
+
+        void attach(Index index){
+            for(int i=0;i<positions.length;i++) index.add(new Support(this,i,positions[i]));
+        }
+        void update(int i,BlockState block){
+            boolean gone=!block.is(expected[i]);
+            if(missing[i]==gone)return;
+            missing[i]=gone;
+            lost+=gone?1:-1;
             visible="any".equals(removeOn)?lost==0:lost<positions.length;
+        }
+    }
+
+    private record Support(State state,int slot,BlockPos pos){
+        void apply(BlockState block){state.update(slot,block);}
+    }
+
+    // The stage owns these indices. No chunk or level objects are retained.
+    static final class Index {
+        private static final int PERIOD=40;
+        private final Long2ObjectOpenHashMap<ArrayList<Support>> blocks=new Long2ObjectOpenHashMap<>();
+        private final Long2ObjectOpenHashMap<ArrayList<Support>> chunks=new Long2ObjectOpenHashMap<>();
+        private final ArrayList<ArrayList<Support>> groups=new ArrayList<>();
+        private int phase;
+
+        private void add(Support item){
+            var pos=item.pos();
+            blocks.computeIfAbsent(pos.asLong(),k->new ArrayList<>(1)).add(item);
+            long key=ChunkPos.asLong(pos.getX()>>4,pos.getZ()>>4);
+            var group=chunks.get(key);
+            if(group==null){
+                group=new ArrayList<>();
+                groups.add(group);
+                chunks.put(key,group);
+            }
+            group.add(item);
+        }
+        void changed(BlockPos pos,BlockState block){
+            var items=blocks.get(pos.asLong());
+            if(items!=null)for(var item:items)item.apply(block);
+        }
+        void loaded(LevelChunk chunk){
+            var items=chunks.get(chunk.getPos().toLong());
+            if(items!=null)read(chunk,items);
+        }
+        private static void read(LevelChunk chunk,ArrayList<Support> items){
+            for(var item:items)item.apply(chunk.getBlockState(item.pos()));
+        }
+        // Catch bulk replacements that bypass block notifications. Unloaded chunks
+        // preserve their last known state and never trigger a fetch.
+        void refresh(ClientLevel level,boolean initial){
+            for(int i=initial?0:phase;i<groups.size();i+=initial?1:PERIOD){
+                var items=groups.get(i);
+                var pos=items.get(0).pos();
+                var chunk=level.getChunkSource().getChunk(pos.getX()>>4,pos.getZ()>>4,ChunkStatus.FULL,false);
+                if(chunk!=null)read(chunk,items);
+            }
+            if(!initial)phase=(phase+1)%PERIOD;
         }
     }
 }

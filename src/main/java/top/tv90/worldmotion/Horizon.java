@@ -22,6 +22,7 @@ final class Horizon implements AutoCloseable {
     private final Vector4f[] sides={new Vector4f(),new Vector4f(),new Vector4f(),new Vector4f()};
     private final ArrayList<Tile> tiles=new ArrayList<>();
     private DynamicTexture atlas,heights;
+    final ChunkCoverage coverage=new ChunkCoverage();
     private final Vector3f area=new Vector3f(),waterColor=new Vector3f();
     private Street street;
     private boolean hasWater;
@@ -29,10 +30,8 @@ final class Horizon implements AutoCloseable {
     private static final class Tile {
         final Vector3f min=new Vector3f(32767),max=new Vector3f(-32768);
         VertexBuffer mesh,water;
-        boolean visible(Vector4f[] planes,float x,float z,float near){
-            float dx=Math.max(Math.abs(min.x-x),Math.abs(max.x-x));
-            float dz=Math.max(Math.abs(min.z-z),Math.abs(max.z-z));
-            if(dx*dx+dz*dz<near*near)return false;
+        boolean visible(Vector4f[] planes,ChunkCoverage coverage){
+            if(coverage!=null && coverage.full(min.x,min.z,max.x,max.z))return false;
             // The shader projects past vanilla's far plane. Test only side planes.
             for(var p:planes)if(p.x*(p.x>0?max.x:min.x)+p.y*(p.y>0?max.y:min.y)+p.z*(p.z>0?max.z:min.z)+p.w<-.05f)return false;
             return true;
@@ -138,7 +137,9 @@ final class Horizon implements AutoCloseable {
         if(shader==null)return;
         var eye=event.getCamera().getPosition();
         float x=(float)eye.x,z=(float)eye.z;
-        float range=16f*Minecraft.getInstance().options.getEffectiveRenderDistance(),near=Math.min(.73f*range,432f);
+        var mc=Minecraft.getInstance();
+        float range=16f*mc.options.getEffectiveRenderDistance();
+        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range);
         view.set(RenderSystem.getModelViewMatrix()).mul(event.getPoseStack().last().pose()).translate(-x,(float)-eye.y,-z);
         clip.set(event.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
@@ -152,11 +153,12 @@ final class Horizon implements AutoCloseable {
             Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
             int light=RenderSystem.getShaderTexture(2);
             shader.setSampler("Sampler0",atlas==null?light:atlas.getId());
+            coverage.bind(shader);
             shader.setSampler("Sampler2",light);
             shader.safeGetUniform("ModelViewMat").set(view);
             shader.safeGetUniform("ProjMat").set(event.getProjectionMatrix());
             shader.apply();
-            for(var tile:tiles)if(tile.mesh!=null && tile.visible(sides,x,z,near)){
+            for(var tile:tiles)if(tile.mesh!=null && tile.visible(sides,coverage)){
                 tile.mesh.bind();tile.mesh.draw();
             }
         }finally{
@@ -172,6 +174,7 @@ final class Horizon implements AutoCloseable {
         var eye=e.getCamera().getPosition();
         float range=16f*mc.options.getEffectiveRenderDistance();
         var s=surface;
+        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range);
         view.set(RenderSystem.getModelViewMatrix()).mul(e.getPoseStack().last().pose()).translate((float)-eye.x,(float)-eye.y,(float)-eye.z);
         clip.set(e.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
@@ -183,6 +186,7 @@ final class Horizon implements AutoCloseable {
             mc.gameRenderer.lightTexture().turnOnLightLayer();
             int light=RenderSystem.getShaderTexture(2);
             s.setSampler("Sampler0",heights==null?light:heights.getId());
+            coverage.bind(s);
             s.setSampler("Sampler2",light);
             s.safeGetUniform("ModelViewMat").set(view);
             s.safeGetUniform("ProjMat").set(e.getProjectionMatrix());
@@ -193,7 +197,7 @@ final class Horizon implements AutoCloseable {
             s.safeGetUniform("SunDir").set(sun);
             s.safeGetUniform("Weather").set(time,daylight,range);
             s.apply();
-            for(var tile:tiles)if(tile.water!=null && tile.visible(sides,(float)eye.x,(float)eye.z,0)){
+            for(var tile:tiles)if(tile.water!=null && tile.visible(sides,coverage)){
                 tile.water.bind();tile.water.draw();
             }
             if(street!=null)street.draw();
@@ -203,6 +207,7 @@ final class Horizon implements AutoCloseable {
         }
     }
     public void close(){
+        coverage.close();
         if(heights!=null)heights.close();
         if(street!=null)street.close();
         for(var tile:tiles){

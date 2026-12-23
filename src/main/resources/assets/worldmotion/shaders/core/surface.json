@@ -1,8 +1,9 @@
 {
  "blend":{"func":"add","srcrgb":"srcalpha","dstrgb":"1-srcalpha"},
  "vertex":"worldmotion:surface","fragment":"worldmotion:surface",
- "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler2"}],
+ "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler1"},{"name":"Sampler2"}],
  "uniforms":[
+  {"name":"ChunkOrigin","type":"float","count":2,"values":[0,0]},
   {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
   {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
   {"name":"Weather","type":"float","count":3,"values":[0,0,0]},

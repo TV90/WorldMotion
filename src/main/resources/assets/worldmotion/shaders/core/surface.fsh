@@ -1,6 +1,12 @@
 #version 150
 uniform vec3 Weather,Eye,Area,Water,Haze,SunDir;
-uniform sampler2D Sampler0;
+uniform sampler2D Sampler0,Sampler1;
+uniform vec2 ChunkOrigin;
+bool nativeChunk(vec2 xz){
+    ivec2 p=ivec2(floor(xz/16.)-ChunkOrigin);
+    return all(greaterThanEqual(p,ivec2(0))) && all(lessThan(p,textureSize(Sampler1,0))) &&
+           texelFetch(Sampler1,p,0).r>.5;
+}
 in vec3 world,light;
 in vec4 material;
 out vec4 fragColor;
@@ -54,10 +60,9 @@ void main(){
         float ink=step(.24,uv.y)*step(uv.y,.85)*step(.12,uv.x)*step(uv.x,.87)*step(.48,fract(uv.y*8.));
         fragColor=vec4(light*vec3(.91,.88,.81)*(.94-.27*ink-.28*material.b),wear);return;
     }
-    if(delta.y>=0.)discard;
+    if(delta.y>=0. || nativeChunk(world.xz))discard;
     bool city=Area.z>0.;
-    float fade=min(185.,Weather.z*.69);
-    float alpha=city?smoothstep(.25,3.,length(delta)):smoothstep(fade*.08,fade,d);
+    float alpha=smoothstep(.25,3.,length(delta));
     vec2 q=mat2(.965,.262,-.262,.965)*p;
     float px=length(fwidth(p));
     float swell=noise(q*vec2(.19,.072)-vec2(t*.42,0.))-.5;

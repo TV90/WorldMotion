@@ -134,6 +134,20 @@ public final class WorldMotion {
             }
             status="No matching scene";
         }
+        public static void changed(net.minecraft.client.multiplayer.ClientLevel source,
+                net.minecraft.core.BlockPos pos,net.minecraft.world.level.block.state.BlockState after){
+            if(source==level && stage!=null)stage.index.changed(pos,after);
+        }
+        @SubscribeEvent public static void loaded(net.minecraftforge.event.level.ChunkEvent.Load event){
+            if(stage!=null && event.getLevel()==level && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk){
+                stage.index.loaded(chunk);
+                if(stage.sky!=null)stage.sky.chunk(chunk.getPos(),true);
+            }
+        }
+        @SubscribeEvent public static void unloaded(net.minecraftforge.event.level.ChunkEvent.Unload event){
+            if(stage!=null && event.getLevel()==level && stage.sky!=null)
+                stage.sky.chunk(event.getChunk().getPos(),false);
+        }
         @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event){
             if(event.phase!=TickEvent.Phase.END)return;
             var mc=Minecraft.getInstance();

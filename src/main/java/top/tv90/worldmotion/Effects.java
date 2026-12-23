@@ -45,6 +45,8 @@ final class Effects implements AutoCloseable {
     private final Matrix4f history=new Matrix4f();
     private final Vector3d past=new Vector3d(),velocity=new Vector3d();
     private Matrix4f view;
+    private final Matrix4f clip=new Matrix4f();
+    private final org.joml.FrustumIntersection sides=new org.joml.FrustumIntersection();
     private Vec3 eye;
     private float[] wind;
     private float x,y,z;
@@ -52,6 +54,10 @@ final class Effects implements AutoCloseable {
     void render(Actor[] actors,float[] airflow,Vec3 origin,Matrix4f camera,Matrix4f proj,Matrix4f pose,double time,boolean horizon){
         if(sprites==null||shader==null)return;
         view=camera;eye=origin;wind=airflow;
+        // soft.vsh remaps depth at the horizon. Test only the screen edges, never the far plane.
+        clip.set(proj).mul(RenderSystem.getModelViewMatrix());
+        clip.m02(0).m12(0).m22(0).m32(0);
+        sides.set(clip,false);
         out.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR);
         // A nearby plume must obscure the fire of any tank behind it.
         layers.clear();
@@ -102,7 +108,7 @@ final class Effects implements AutoCloseable {
     }
     // The two cells of the atlas hold a plume and a glow. The glow's centre is solid white.
     private void sprite(float r,int rgb,float alpha,float u){
-        if(z>=0 || alpha<.004)return;
+        if(z>=0 || alpha<.004 || !sides.testAab(x-r,y-r,z,x+r,y+r,z))return;
         int red=rgb>>16,green=rgb>>8&255,blue=rgb&255,a=(int)(255*alpha);
         out.vertex(x-r,y-r,z).uv(u,1).uv2(0,0).color(red,green,blue,a).endVertex();
         out.vertex(x+r,y-r,z).uv(u+.5f,1).uv2(0,0).color(red,green,blue,a).endVertex();
@@ -125,6 +131,8 @@ final class Effects implements AutoCloseable {
         double radius=.5*(reach+Math.sqrt(wx*wx+wy*wy+wz*wz))+p.width*(1.2*p.spread+1.2);
         if(z>radius||(Math.abs(x)-radius)*proj.m00()>radius-z||(Math.abs(y)-radius)*proj.m11()>radius-z)return;
         int stride=a.dist>p.width*44?4:a.dist>p.width*24?2:1;
+        double base=p.baseWidth>0?p.baseWidth:.19*p.width;
+        double travel=Math.hypot(reach,wy),density=p.opacity*Math.sqrt(stride);
         for(int j=0;j<p.count;j+=stride){
             double u=clock+j/(double)p.count;
             double seed=Math.floor(u)*17+j*67+a.at.pos[2];
@@ -134,31 +142,35 @@ final class Effects implements AutoCloseable {
                 seed=j*67+a.at.pos[2];
             }else u-=Math.floor(u);
             // Each puff keeps its launch direction. Only the wind translates the column.
-            double base=p.baseWidth>0?p.baseWidth:.19*p.width;
+            var puff=a.puffs[j];
+            if(puff==null)a.puffs[j]=puff=new Actor.SmokeSeed();
+            puff.set(seed,a.p.interval>0);
             // Carry smoke through the opening before buoyancy and wind take over.
-            double pass=reach==0?1:Math.min(1,u*Math.hypot(reach,wy)/reach);
+            double pass=reach==0?1:Math.min(1,u*travel/reach);
             double advance=pass*(2-pass);
             double rise=u*pass*pass;
             if(a.p.interval>0){
                 // A short burst spreads outward in uneven drifting tufts.
-                rise*=.55+.45*Math.sin(seed*.79);
+                rise*=puff.rise;
             }
             double r=base+(p.width-base)*(reach==0?Math.sqrt(u)*(.78+.22*u):Math.pow(rise,.72));
-            double lateral=r*p.spread*(.25+.45*(.5+.5*Math.sin(seed*2.631)));
+            double lateral=r*p.spread*puff.spread;
             if(a.p.interval>0){
                 lateral*=1+1.6*Math.min(1,u*5);
-                r*=.75+.25*Math.cos(seed*1.51);
+                r*=puff.size;
             }
-            double dx=lateral*Math.cos(seed),dz=lateral*Math.sin(seed);
+            double dx=lateral*puff.dx,dz=lateral*puff.dz;
             // Hot exhaust rises first. The crosswind takes over as the plume cools.
             double bend=p.bend*rise*(1-rise), drift=rise-bend;
             point(a.x+exit[0]*advance+wx*drift+dx,a.y+exit[1]*advance+wy*(rise+bend),a.z+exit[2]*advance+wz*drift+dz);
-            if(z>0)continue;
-            float alpha=(float)(Math.min(1,p.opacity*Math.sqrt(stride)*Math.min(1,reach==0?10*u+.2:2.7*pass)*Math.pow(1-u,1.16)));
+            // Bound both billboards including the secondary puff's lateral offset.
+            float extent=(float)(1.2*r);
+            if(z>0 || !sides.testAab(x-extent,y-extent,z,x+extent,y+extent,z))continue;
+            float alpha=(float)(Math.min(1,density*Math.min(1,reach==0?10*u+.2:2.7*pass)*Math.pow(1-u,1.16)));
             int c=blend(a.smokeA,a.smokeB,Math.min(1,Math.max(0,u+.19*Math.sin(seed+a.t*.22))));
             sprite((float)(r*(.9+.27*Math.cos(seed*7+u*7))),c,alpha,0);
             if(stride==1){
-                x+=.57*r*Math.cos(seed*2); y+=r*.39*Math.sin(seed*4);
+                x+=.57*r*puff.offsetX; y+=r*.39*puff.offsetY;
                 sprite((float)(r*.49),c,alpha*.68f,0);
             }
         }

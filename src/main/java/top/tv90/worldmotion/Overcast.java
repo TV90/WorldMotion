@@ -51,6 +51,9 @@ final class Overcast {
     private static void color(String uniform,int c){
         shader.safeGetUniform(uniform).set((c>>16)/255f,(c>>8&255)/255f,(c&255)/255f);
     }
+    void chunk(net.minecraft.world.level.ChunkPos pos,boolean loaded){
+        if(terrain!=null)terrain.coverage.change(pos,loaded);
+    }
     void sky(RenderLevelStageEvent event,ClientLevel world){
         float f=daylight(event.getCamera(),world);
         if(shader==null || event.getCamera().getFluidInCamera()!=FogType.NONE)return;

@@ -15,7 +15,7 @@ final class Stage implements AutoCloseable {
     Overcast sky;
     private final BlockPos.MutableBlockPos probe=new BlockPos.MutableBlockPos();
     private final Actor[] actors;
-    private final Map<String,Binding.State> bindings=new HashMap<>();
+    final Binding.Index index=new Binding.Index();
     private final Map<String,Mesh> meshes=new HashMap<>();
     private final ArrayList<Actor> voices=new ArrayList<>();
     private final Matrix4f local=new Matrix4f(),view=new Matrix4f();
@@ -29,7 +29,13 @@ final class Stage implements AutoCloseable {
         actors=new Actor[scene.instances.size()];
         try{
             sky=config.atmosphere==null?null:new Overcast(config);
-            scene.links.forEach((id,group)->bindings.put(id,group.new State()));
+            var bindings=new HashMap<String,Binding.State>();
+            scene.links.forEach((id,group)->{
+                var state=group.new State();
+                state.attach(index);
+                bindings.put(id,state);
+            });
+            index.refresh(mc.level,true);
             for(var spec:scene.screens)screens.add(new MovieScreen(spec,bindings.get(spec.binding)));
             Set<String> filtered=new HashSet<>();
             for(int i=0;i<actors.length;i++){
@@ -96,7 +102,7 @@ final class Stage implements AutoCloseable {
     }
     void audio(Minecraft mc){
         if(!mc.isPaused()){
-            for(var state:bindings.values())state.update(mc.level);
+            index.refresh(mc.level,false);
             Voice.mix(mc,actors,voices,scene.maxVoices);
         }
         for(var screen:screens)screen.tick(mc);

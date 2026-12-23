@@ -18,11 +18,25 @@ final class Actor {
     final Vector3d offset=new Vector3d(),velocity=new Vector3d();
     double x,y,z,t,age,dist,gain;
     boolean loaded,active,draw;
+    // Keep only the current generation of each puff, never a history of seeds.
+    final SmokeSeed[] puffs;
+    static final class SmokeSeed {
+        double seed=Double.NaN,spread,dx,dz,offsetX,offsetY,rise,size;
+        void set(double value,boolean burst){
+            if(seed==value)return;
+            seed=value;
+            spread=.25+.45*(.5+.5*Math.sin(seed*2.631));
+            dx=Math.cos(seed);dz=Math.sin(seed);
+            offsetX=Math.cos(seed*2);offsetY=Math.sin(seed*4);
+            if(burst){rise=.55+.45*Math.sin(seed*.79);size=.75+.25*Math.cos(seed*1.51);}
+        }
+    }
     Voice voice;
     long lastPlay=-100;
     Actor(Scene.Preset preset, Scene.Placement item,Mesh model,Binding.State binding){
         this.binding=binding;
         p=preset;at=item;mesh=model;
+        puffs=p.plume==null?null:new SmokeSeed[p.plume.count];
         support=at.support==null?null:BlockPos.containing(at.support[0],at.support[1],at.support[2]);
         duration=p.route==null?p.duration:p.route.duration();
         interval=p.route==null?p.interval:p.route.interval;

@@ -1,17 +1,23 @@
 #version 150
 in vec4 tint;
-in float limit;
+in vec2 worldXZ;
 in vec2 facade;
 flat in ivec2 origin;
 in vec3 sky;
 flat in float faceLight;
-uniform sampler2D Sampler0;
+uniform sampler2D Sampler0,Sampler1;
+uniform vec2 ChunkOrigin;
+bool nativeChunk(vec2 xz){
+    ivec2 p=ivec2(floor(xz/16.)-ChunkOrigin);
+    return all(greaterThanEqual(p,ivec2(0))) && all(lessThan(p,textureSize(Sampler1,0))) &&
+           texelFetch(Sampler1,p,0).r>.5;
+}
 uniform vec3 Haze;
 uniform float Extent;
 out vec4 fragColor;
 void main(){
     vec2 footprint=fwidth(facade);
-    if(limit<0.)discard;
+    if(nativeChunk(worldXZ))discard;
     vec3 rgb=tint.rgb;
     if(origin.x>=0){
         // The facade repeats in world block coordinates, independent of which quads were merged.
