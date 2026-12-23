@@ -1,6 +1,9 @@
 package top.tv90.worldmotion;
 
+import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.lwjgl.opengl.GL30;
 import com.mojang.blaze3d.vertex.*;
 import java.io.*;
 import java.nio.ByteBuffer;
@@ -26,12 +29,14 @@ final class Horizon implements AutoCloseable {
     private final Vector3f area=new Vector3f(),waterColor=new Vector3f();
     private Street street;
     private boolean hasWater;
+    private int sceneDepth=-1,depthWidth,depthHeight;
     private static final int RES=1024;
     private static final class Tile {
         final Vector3f min=new Vector3f(32767),max=new Vector3f(-32768);
         VertexBuffer mesh,water;
+        boolean hasGround;
         boolean visible(Vector4f[] planes,ChunkCoverage coverage){
-            if(coverage!=null && coverage.full(min.x,min.z,max.x,max.z))return false;
+            if(!hasGround && coverage!=null && coverage.full(min.x,min.z,max.x,max.z))return false;
             // The shader projects past vanilla's far plane. Test only side planes.
             for(var p:planes)if(p.x*(p.x>0?max.x:min.x)+p.y*(p.y>0?max.y:min.y)+p.z*(p.z>0?max.z:min.z)+p.w<-.05f)return false;
             return true;
@@ -113,6 +118,7 @@ final class Horizon implements AutoCloseable {
                 for(int i=0;i<count;i++){
                     int c=buf.getInt(28*i+24),kind=c>>>24;
                     if(kind>7||(kind>=6 && (c&0xffffff)>=patterns))throw new IOException("Invalid horizon material");
+                    tile.hasGround|=kind==0;
                     var b=kind==4?water:solid;
                     if(heights!=null && kind!=0 && kind!=4)roof(buf,28*i);
                     for(int j=0;j<4;j++){
@@ -133,12 +139,40 @@ final class Horizon implements AutoCloseable {
         }catch(IOException|RuntimeException e){close();throw e;}
         finally{VertexBuffer.unbind();}
     }
+    // Snapshot before any distant draw. Sampling the live depth attachment would
+    // feed earlier LOD triangles back into the coverage test.
+    private void captureDepth(com.mojang.blaze3d.pipeline.RenderTarget target){
+        int unit=GlStateManager._getActiveTexture();
+        int read=GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        RenderSystem.activeTexture(GL30.GL_TEXTURE0);
+        int bound=GL30.glGetInteger(GL30.GL_TEXTURE_BINDING_2D);
+        try{
+            if(sceneDepth==-1)sceneDepth=TextureUtil.generateTextureId();
+            RenderSystem.bindTexture(sceneDepth);
+            if(depthWidth!=target.width || depthHeight!=target.height){
+                depthWidth=target.width;depthHeight=target.height;
+                GL30.glTexImage2D(GL30.GL_TEXTURE_2D,0,GL30.GL_DEPTH_COMPONENT24,depthWidth,depthHeight,
+                    0,GL30.GL_DEPTH_COMPONENT,GL30.GL_UNSIGNED_INT,0L);
+                GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MIN_FILTER,GL30.GL_NEAREST);
+                GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MAG_FILTER,GL30.GL_NEAREST);
+            }
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,target.frameBufferId);
+            GL30.glCopyTexSubImage2D(GL30.GL_TEXTURE_2D,0,0,0,0,0,depthWidth,depthHeight);
+        }finally{
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,read);
+            RenderSystem.bindTexture(bound);
+            RenderSystem.activeTexture(unit);
+        }
+    }
     void draw(RenderLevelStageEvent event,Vector3f haze,float strength){
         if(shader==null)return;
         var eye=event.getCamera().getPosition();
         float x=(float)eye.x,z=(float)eye.z;
         var mc=Minecraft.getInstance();
         float range=16f*mc.options.getEffectiveRenderDistance();
+        var target=mc.getMainRenderTarget();
+        if(target.width<=0 || target.height<=0)return;
+        captureDepth(target);
         coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range);
         view.set(RenderSystem.getModelViewMatrix()).mul(event.getPoseStack().last().pose()).translate(-x,(float)-eye.y,-z);
         clip.set(event.getProjectionMatrix()).mul(view);
@@ -154,6 +188,7 @@ final class Horizon implements AutoCloseable {
             int light=RenderSystem.getShaderTexture(2);
             shader.setSampler("Sampler0",atlas==null?light:atlas.getId());
             coverage.bind(shader);
+            shader.setSampler("Sampler3",sceneDepth);
             shader.setSampler("Sampler2",light);
             shader.safeGetUniform("ModelViewMat").set(view);
             shader.safeGetUniform("ProjMat").set(event.getProjectionMatrix());
@@ -206,6 +241,7 @@ final class Horizon implements AutoCloseable {
     }
     public void close(){
         coverage.close();
+        if(sceneDepth!=-1){TextureUtil.releaseTextureId(sceneDepth);sceneDepth=-1;}
         if(heights!=null)heights.close();
         if(street!=null)street.close();
         for(var tile:tiles){

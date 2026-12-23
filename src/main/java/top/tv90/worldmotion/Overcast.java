@@ -67,7 +67,10 @@ final class Overcast {
         shader.safeGetUniform("Day").set(f);
         color("Horizon",horizon);color("Storm",cloud);color("Sun",sun);
         if(f>0||city)draw(city?1:f,GL11.GL_LEQUAL);
-        if(terrain!=null)terrain.draw(event,fogColor,city?0:f);
+    }
+    void ground(RenderLevelStageEvent event,ClientLevel world){
+        if(terrain!=null && event.getCamera().getFluidInCamera()==FogType.NONE)
+            terrain.draw(event,fogColor,city?0:daylight(event.getCamera(),world));
     }
     void distance(ViewportEvent.RenderFog e){
         if(terrain==null || Horizon.shader==null || e.getCamera().getFluidInCamera()!=FogType.NONE || e.getMode()!=net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN)return;

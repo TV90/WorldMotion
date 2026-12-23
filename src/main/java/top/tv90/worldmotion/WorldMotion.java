@@ -168,6 +168,8 @@ public final class WorldMotion {
         @SubscribeEvent public static void draw(RenderLevelStageEvent event){
             if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level
                 && event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY)stage.sky.sky(event,level);
+            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level
+                && event.getStage()==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)stage.sky.ground(event,level);
             if(stage!=null && enabled && event.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES
                 && level==Minecraft.getInstance().level)stage.render(event);
         }

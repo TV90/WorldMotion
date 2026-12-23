@@ -1,11 +1,12 @@
 #version 150
 in vec4 tint;
 in vec2 worldXZ;
+flat in int groundFace;
 in vec2 facade;
 flat in ivec2 origin;
 in vec3 sky;
 flat in float faceLight;
-uniform sampler2D Sampler0,Sampler1;
+uniform sampler2D Sampler0,Sampler1,Sampler3;
 uniform vec2 ChunkOrigin;
 bool nativeChunk(vec2 xz){
     ivec2 p=ivec2(floor(xz/16.)-ChunkOrigin);
@@ -17,7 +18,11 @@ uniform float Extent;
 out vec4 fragColor;
 void main(){
     vec2 footprint=fwidth(facade);
-    if(nativeChunk(worldXZ))discard;
+    // Ground can be missing even inside received columns. Fill only clear pixels,
+    // including at the outer edge of the chunk mask. Keep destroyed props hidden.
+    if(groundFace==0){
+        if(nativeChunk(worldXZ))discard;
+    }else if(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r<1.)discard;
     vec3 rgb=tint.rgb;
     if(origin.x>=0){
         // The facade repeats in world block coordinates, independent of which quads were merged.

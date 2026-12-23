@@ -8,6 +8,7 @@ uniform vec3 Haze;
 uniform float Extent;
 out vec4 tint;
 out vec2 worldXZ;
+flat out int groundFace;
 out vec2 facade;
 flat out ivec2 origin;
 out vec3 sky;
@@ -19,6 +20,7 @@ void main(){
     int kind=int(Color.a*255.+.5);
     bool building=kind!=0;
     faceLight=kind==6?.13:.92;
+    groundFace=kind==0?1:0;
     worldXZ=Position.xz;
     gl_Position=ProjMat*eye;
     gl_Position.z=min(gl_Position.z,gl_Position.w+.5*ProjMat[3][2])+(building?.00012:.00065);
