@@ -2,7 +2,8 @@
 in vec3 Position;
 in vec4 Color;
 uniform mat4 ModelViewMat, ProjMat;
-uniform vec2 Range, EyeXZ;
+uniform vec2 Range;
+uniform vec3 Eye;
 uniform sampler2D Sampler2;
 uniform vec3 Haze;
 uniform float Extent;
@@ -16,7 +17,7 @@ flat out float faceLight;
 void main(){
     vec4 eye=ModelViewMat*vec4(Position,1.);
     float d=length(eye.xyz);
-    float ground=length(Position.xz-EyeXZ);
+    float ground=length(Position.xz-Eye.xz);
     int kind=int(Color.a*255.+.5);
     bool building=kind!=0;
     faceLight=kind==6?.13:.92;
@@ -27,9 +28,12 @@ void main(){
     sky=texelFetch(Sampler2,ivec2(0,15),0).rgb;
     vec3 lit=Color.rgb*(kind==2?vec3(1.):sky);
     if(!building)lit*=1.+.18*Range.y*smoothstep(.45,.72,Color.r)*(1.-smoothstep(400.,900.,d));
-    float fog=smoothstep(Range.x*.36,Range.x*1.69,ground);
+    // Match cylindrical block fog when looking down from an aircraft or up at a slope.
+    float fog=smoothstep(Range.x*.36,Range.x*1.69,max(ground,abs(Position.y-Eye.y)));
     float air=.34+.66*smoothstep(min(Range.x*.68,350.),1700.,d);
-    float veil=mix(min(fog,air),air,building?0.:Range.y);
+    // Keep the native curve out to the chunk handoff, then ease into distant haze.
+    float distant=mix(smoothstep(.36,1.69,1.),1.,smoothstep(Range.x,1700.,d));
+    float veil=mix(min(fog,distant),air,building?0.:Range.y);
     if(Extent>0.){
         float day=smoothstep(.36,.81,sky.r);
         float cityFog=.075+.305*smoothstep(520.,3350.,ground);

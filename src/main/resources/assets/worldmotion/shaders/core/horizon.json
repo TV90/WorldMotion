@@ -7,7 +7,7 @@
   {"name":"Extent","type":"float","count":1,"values":[0]},
   {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
   {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
-  {"name":"EyeXZ","type":"float","count":2,"values":[0,0]},
+  {"name":"Eye","type":"float","count":3,"values":[0,0,0]},
   {"name":"Range","type":"float","count":2,"values":[0,0]},
   {"name":"Haze","type":"float","count":3,"values":[0,0,0]}
  ]

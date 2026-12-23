@@ -1,0 +1,56 @@
+{
+  "bf2_green:meadow": {
+    "effects": {
+      "grass_color": 5471304,
+      "foliage_color": 4485954
+    }
+  },
+  "bf2_green:riverbank": {
+    "effects": {
+      "grass_color": 4945225,
+      "foliage_color": 3696966
+    }
+  },
+  "bf2_green:woodland": {
+    "effects": {
+      "grass_color": 4287298,
+      "foliage_color": 3235387
+    }
+  },
+  "bf2_land:f2": {
+    "effects": {
+      "grass_color": 6916429,
+      "foliage_color": 5406279
+    }
+  },
+  "bf2_land:t3": {
+    "effects": {
+      "grass_color": 10522976,
+      "foliage_color": 7962702
+    }
+  },
+  "dalian_autumn:coastal_meadow": {
+    "effects": {
+      "grass_color": 10723419,
+      "foliage_color": 14003811
+    }
+  },
+  "dalian_autumn:copper_woodland": {
+    "effects": {
+      "grass_color": 10196306,
+      "foliage_color": 13336893
+    }
+  },
+  "dalian_autumn:golden_woodland": {
+    "effects": {
+      "grass_color": 10787412,
+      "foliage_color": 14262849
+    }
+  },
+  "dalian_autumn:russet_woodland": {
+    "effects": {
+      "grass_color": 9604182,
+      "foliage_color": 11821371
+    }
+  }
+}

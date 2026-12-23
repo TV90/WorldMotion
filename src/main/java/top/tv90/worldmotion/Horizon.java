@@ -178,7 +178,7 @@ final class Horizon implements AutoCloseable {
         clip.set(event.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
         shader.safeGetUniform("Haze").set(haze);
-        shader.safeGetUniform("EyeXZ").set(x,z);
+        shader.safeGetUniform("Eye").set(x,(float)eye.y,z);
         shader.safeGetUniform("Range").set(range,strength);
         shader.safeGetUniform("Extent").set(area.z);
         RenderSystem.enableDepthTest();RenderSystem.depthMask(true);RenderSystem.disableCull();
