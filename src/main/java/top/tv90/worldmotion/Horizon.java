@@ -167,14 +167,13 @@ final class Horizon implements AutoCloseable {
             VertexBuffer.unbind();RenderSystem.enableCull();RenderSystem.disableBlend();
         }
     }
-    // Render after translucent blocks. Only this pass owns water beyond the native blend zone.
+    // Render after translucent blocks. Water spans both resident and missing chunks.
     void surfaces(RenderLevelStageEvent e,Vector3f haze,Vector3f sun,float daylight,float time){
         if(surface==null||(!hasWater && street==null))return;
         var mc=Minecraft.getInstance();
         var eye=e.getCamera().getPosition();
         float range=16f*mc.options.getEffectiveRenderDistance();
         var s=surface;
-        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range);
         view.set(RenderSystem.getModelViewMatrix()).mul(e.getPoseStack().last().pose()).translate((float)-eye.x,(float)-eye.y,(float)-eye.z);
         clip.set(e.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
@@ -186,7 +185,6 @@ final class Horizon implements AutoCloseable {
             mc.gameRenderer.lightTexture().turnOnLightLayer();
             int light=RenderSystem.getShaderTexture(2);
             s.setSampler("Sampler0",heights==null?light:heights.getId());
-            coverage.bind(s);
             s.setSampler("Sampler2",light);
             s.safeGetUniform("ModelViewMat").set(view);
             s.safeGetUniform("ProjMat").set(e.getProjectionMatrix());
@@ -197,7 +195,7 @@ final class Horizon implements AutoCloseable {
             s.safeGetUniform("SunDir").set(sun);
             s.safeGetUniform("Weather").set(time,daylight,range);
             s.apply();
-            for(var tile:tiles)if(tile.water!=null && tile.visible(sides,coverage)){
+            for(var tile:tiles)if(tile.water!=null && tile.visible(sides,null)){
                 tile.water.bind();tile.water.draw();
             }
             if(street!=null)street.draw();
