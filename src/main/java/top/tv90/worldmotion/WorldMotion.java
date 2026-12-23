@@ -1,0 +1,175 @@
+package top.tv90.worldmotion;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.util.HashMap;
+import java.util.Map;
+import com.mojang.brigadier.Command;
+import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.*;
+import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLPaths;
+import org.slf4j.Logger;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import static net.minecraft.commands.Commands.literal;
+
+@Mod(WorldMotion.ID)
+public final class WorldMotion {
+    static final String ID="worldmotion";
+    static final Logger LOG=LogUtils.getLogger();
+    static Path folder(){return FMLPaths.CONFIGDIR.get().resolve(ID);}
+
+    @Mod.EventBusSubscriber(modid=ID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+    public static final class Resources {
+        @SubscribeEvent public static void shaders(RegisterShadersEvent event) throws IOException {
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"mesh"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR),shader->Mesh.shader=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"soft"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),shader->Effects.shader=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"overcast"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION),shader->Overcast.shader=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"horizon"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.shader=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"surface"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.surface=shader);
+        }
+        @SubscribeEvent public static void find(AddPackFindersEvent event){
+            if(event.getPackType()!=PackType.CLIENT_RESOURCES)return;
+            event.addRepositorySource(accept->{
+                var dir=folder().resolve("pack");
+                if(!Files.isRegularFile(dir.resolve("pack.mcmeta")))return;
+                var pack=Pack.readMetaAndCreate(ID,Component.literal("WorldMotion"),true,
+                    id->new PathPackResources(id,dir,false),PackType.CLIENT_RESOURCES,Pack.Position.BOTTOM,PackSource.BUILT_IN);
+                if(pack!=null)accept.accept(pack);
+            });
+        }
+        @SubscribeEvent public static void listeners(RegisterClientReloadListenersEvent event){
+            event.registerReloadListener((ResourceManagerReloadListener) manager->Client.reload());
+        }
+    }
+    @Mod.EventBusSubscriber(modid=ID,value=Dist.CLIENT)
+    public static final class Client {
+        static volatile List<Scene> configs=List.of();
+        private static net.minecraft.client.multiplayer.ClientLevel level;
+        private static Stage stage;
+        private static boolean enabled=true;
+        private static String status="Idle";
+
+        static void reload(){
+            var dir=folder().resolve("scenes");
+            var next=new ArrayList<Scene>();
+            var catalogs=new HashMap<String,Map<String,Binding>>();
+            var gson=new Gson();
+            try{
+                Files.createDirectories(dir);
+                try(var files=Files.list(dir)){
+                    for(var file:files.filter(f->f.toString().endsWith(".json")).sorted().toList()){
+                        try(var reader=Files.newBufferedReader(file)){
+                            var config=gson.fromJson(reader,Scene.class);
+                            if(config.bindings!=null){
+                                String name=config.bindings;
+                                if(!name.matches("[a-zA-Z0-9_-]+[.]json"))throw new IOException("Invalid binding file "+name);
+                                if(!catalogs.containsKey(name)){
+                                    try(var in=Files.newBufferedReader(folder().resolve("bindings").resolve(name))){
+                                        Map<String,Binding> groups=gson.fromJson(in,new TypeToken<Map<String,Binding>>(){}.getType());
+                                        groups.forEach((id,group)->group.validate(id));
+                                        catalogs.put(name,groups);
+                                    }
+                                }
+                                config.links=catalogs.get(name);
+                            }
+                            config.validate();
+                            next.add(config);
+                        }catch(Exception e){
+                            LOG.error("Invalid scene {}, keeping previous configuration",file,e);
+                            status=file.getFileName()+" · "+e.getMessage();return;
+                        }
+                    }
+                }
+            }catch(IOException e){LOG.error("Cannot read {}",dir,e);status=e.toString();return;}
+            configs=next;clear();LOG.info("Loaded {} WorldMotion scenes",configs.size());
+        }
+        static void clear(){
+            if(stage!=null)stage.close();
+            stage=null;level=null;status="Idle";
+        }
+        static void select(Minecraft mc){
+            clear();
+            level=mc.level;
+            if(level==null)return;
+            var local=mc.getSingleplayerServer();
+            var remote=mc.getCurrentServer();
+            String save=local==null?null:local.getWorldPath(LevelResource.ROOT).normalize().getFileName().toString();
+            String address=remote==null?null:remote.ip;
+            for(var c:configs){
+                if(!level.dimension().location().toString().equals(c.dimension))continue;
+                if(!(save!=null?save.equals(c.save):address!=null&&address.equalsIgnoreCase(c.server)))continue;
+                try{
+                    stage=new Stage(mc,c);
+                    status=c.instances.size()+" instances, "+c.models.size()+" models, "+c.screens.size()+" screens";
+                    LOG.info("WorldMotion active: {}",status);
+                }catch(Exception e){status=e.toString();LOG.error("Scene not activated",e);}
+                return;
+            }
+            status="No matching scene";
+        }
+        @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event){
+            if(event.phase!=TickEvent.Phase.END)return;
+            var mc=Minecraft.getInstance();
+            if(level!=mc.level)select(mc);
+            if(stage!=null && enabled)stage.audio(mc);
+        }
+        @SubscribeEvent public static void started(net.minecraftforge.client.event.sound.PlaySoundSourceEvent event){
+            if(event.getSound() instanceof MovieScreen.Track track)track.started=System.nanoTime();
+        }
+        @SubscribeEvent public static void distance(ViewportEvent.RenderFog event){
+            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level)
+                stage.sky.distance(event);
+        }
+        @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor event){
+            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level)
+                stage.sky.fog(event,level);
+        }
+        @SubscribeEvent public static void draw(RenderLevelStageEvent event){
+            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level
+                && event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY)stage.sky.sky(event,level);
+            if(stage!=null && enabled && event.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES
+                && level==Minecraft.getInstance().level)stage.render(event);
+        }
+        @SubscribeEvent public static void commands(RegisterClientCommandsEvent event){
+            Command<net.minecraft.commands.CommandSourceStack> state=ctx->{
+                ctx.getSource().sendSuccess(()->Component.literal("WorldMotion · "+(enabled?status:"Off")),false);
+                return 1;
+            };
+            event.getDispatcher().register(literal(ID).executes(state)
+                .then(literal("off").executes(ctx->{enabled=false;if(stage!=null)stage.silence();return state.run(ctx);}))
+                .then(literal("on").executes(ctx->{enabled=true;return state.run(ctx);}))
+                .then(literal("reload").executes(ctx->{
+                    reload();
+                    if(level==null)select(Minecraft.getInstance());
+                    return state.run(ctx);
+                })));
+        }
+    }
+}
