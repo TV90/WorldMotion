@@ -3,7 +3,9 @@ package top.tv90.worldmotion;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL45;
 import com.mojang.blaze3d.vertex.*;
 import java.io.*;
 import java.nio.ByteBuffer;
@@ -30,6 +32,9 @@ final class Horizon implements AutoCloseable {
     private Street street;
     private boolean hasWater;
     private int sceneDepth=-1,depthWidth,depthHeight;
+    private int depthSource=-1,depthFramebuffer=-1;
+    private boolean directDepth;
+
     private static final int RES=1024;
     private static final class Tile {
         final Vector3f min=new Vector3f(32767),max=new Vector3f(-32768);
@@ -139,9 +144,37 @@ final class Horizon implements AutoCloseable {
         }catch(IOException|RuntimeException e){close();throw e;}
         finally{VertexBuffer.unbind();}
     }
+    // Only copy a complete, matching 24-bit depth texture. Keep the framebuffer
+    // path for other drivers, stencil formats and replaced depth attachments.
+    private static boolean canCopyDepth(int framebuffer,int src,int width,int height){
+        if(!GL.getCapabilities().OpenGL45 || src<=0 ||
+            GL45.glGetNamedFramebufferAttachmentParameteri(framebuffer,GL30.GL_DEPTH_ATTACHMENT,
+                GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)!=GL30.GL_TEXTURE ||
+            GL45.glGetNamedFramebufferAttachmentParameteri(framebuffer,GL30.GL_DEPTH_ATTACHMENT,
+                GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)!=src)return false;
+        int format=GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_INTERNAL_FORMAT);
+        if(format!=GL30.GL_DEPTH_COMPONENT24 && !(format==GL30.GL_DEPTH_COMPONENT &&
+            GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_DEPTH_SIZE)==24))return false;
+        if(GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_WIDTH)!=width ||
+            GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_HEIGHT)!=height)return false;
+        int filter=GL45.glGetTextureParameteri(src,GL30.GL_TEXTURE_MIN_FILTER);
+        return filter==GL30.GL_NEAREST || filter==GL30.GL_LINEAR;
+    }
+    private boolean copyDepth(int framebuffer,int src,int width,int height){
+        // Recheck only when the render target changes. Driver queries can stall the render thread.
+        if(framebuffer!=depthFramebuffer || src!=depthSource || width!=depthWidth || height!=depthHeight){
+            depthFramebuffer=framebuffer;
+            depthSource=src;
+            directDepth=canCopyDepth(framebuffer,src,width,height);
+        }
+        if(!directDepth || sceneDepth==-1 || src==sceneDepth || width!=depthWidth || height!=depthHeight)return false;
+        GL45.glCopyImageSubData(src,GL30.GL_TEXTURE_2D,0,0,0,0,sceneDepth,GL30.GL_TEXTURE_2D,0,0,0,0,width,height,1);
+        return true;
+    }
     // Snapshot before any distant draw. Sampling the live depth attachment would
     // feed earlier LOD triangles back into the coverage test.
     private void captureDepth(com.mojang.blaze3d.pipeline.RenderTarget target){
+        if(copyDepth(target.frameBufferId,target.getDepthTextureId(),target.width,target.height))return;
         int unit=GlStateManager._getActiveTexture();
         int read=GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         RenderSystem.activeTexture(GL30.GL_TEXTURE0);
