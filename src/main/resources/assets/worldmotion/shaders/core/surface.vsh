@@ -1,16 +1,18 @@
 #version 150
+uniform float ShaderPack;
 in vec3 Position;
 in vec4 Color;
 uniform mat4 ModelViewMat,ProjMat;
 uniform sampler2D Sampler2;
 uniform vec3 Weather;
+uniform float River;
 out vec3 world,light;
 out vec4 material;
 void main(){
     world=Position;
     material=Color;
     light=texelFetch(Sampler2,ivec2(0,15),0).rgb;
-    if(Color.a<.1)world.y-=.094;
+    if(Color.a<.1)world.y-=River>0.?.104:.094;
     else if(Color.a<.8){
         vec2 c=Color.rg-.5;
         float seed=Color.b,t=Weather.x;
@@ -22,4 +24,5 @@ void main(){
     }
     gl_Position=ProjMat*ModelViewMat*vec4(world,1.);
     gl_Position.z=min(gl_Position.z,gl_Position.w+.5*ProjMat[3][2])-.00011;
+    if(ShaderPack>0. && Color.a<.1)gl_Position.z+=.38*ProjMat[3][2];
 }

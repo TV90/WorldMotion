@@ -1,0 +1,803 @@
+{
+ "save": "Lancang_Dam_BF4_140",
+ "dimension": "minecraft:overworld",
+ "sprites": "oss:textures/air.png",
+ "wind": [
+  2.2,
+  0.23,
+  1.7
+ ],
+ "maxVoices": 1,
+ "models": {},
+ "instances": [
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    -1223.0
+   ],
+   "phase": 3.89,
+   "rate": 1.1
+  },
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    -1027.0
+   ],
+   "phase": 0.85,
+   "rate": 1.11
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    -831.0
+   ],
+   "phase": 3.21,
+   "rate": 0.9
+  },
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    -831.0
+   ],
+   "phase": 7.22,
+   "rate": 0.92
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    -635.0
+   ],
+   "phase": 0.22,
+   "rate": 1.05
+  },
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    -635.0
+   ],
+   "phase": 0.62,
+   "rate": 1.05
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    -439.0
+   ],
+   "phase": 5.33,
+   "rate": 1.06
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    -439.0
+   ],
+   "phase": 6.33,
+   "rate": 0.94
+  },
+  {
+   "type": "mist",
+   "pos": [
+    -44.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 3.67,
+   "rate": 0.94
+  },
+  {
+   "type": "mist",
+   "pos": [
+    152.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 7.91,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    348.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 1.64,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    544.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 1.24,
+   "rate": 1.01
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 0.81,
+   "rate": 1.06
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    -243.0
+   ],
+   "phase": 6.36,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    348.0,
+    47.0,
+    -47.0
+   ],
+   "phase": 4.24,
+   "rate": 1.1
+  },
+  {
+   "type": "mist",
+   "pos": [
+    544.0,
+    47.0,
+    -47.0
+   ],
+   "phase": 3.42,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    -47.0
+   ],
+   "phase": 1.6,
+   "rate": 0.94
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    -47.0
+   ],
+   "phase": 7.96,
+   "rate": 0.9
+  },
+  {
+   "type": "mist",
+   "pos": [
+    348.0,
+    47.0,
+    149.0
+   ],
+   "phase": 0.93,
+   "rate": 0.99
+  },
+  {
+   "type": "mist",
+   "pos": [
+    544.0,
+    47.0,
+    149.0
+   ],
+   "phase": 3.66,
+   "rate": 0.93
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    149.0
+   ],
+   "phase": 1.15,
+   "rate": 1.09
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    149.0
+   ],
+   "phase": 3.96,
+   "rate": 0.92
+  },
+  {
+   "type": "mist",
+   "pos": [
+    348.0,
+    47.0,
+    345.0
+   ],
+   "phase": 1.26,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    544.0,
+    47.0,
+    345.0
+   ],
+   "phase": 2.07,
+   "rate": 1.02
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    345.0
+   ],
+   "phase": 3.01,
+   "rate": 1.09
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    345.0
+   ],
+   "phase": 7.42,
+   "rate": 1.07
+  },
+  {
+   "type": "mist",
+   "pos": [
+    740.0,
+    47.0,
+    541.0
+   ],
+   "phase": 4.36,
+   "rate": 1.04
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    541.0
+   ],
+   "phase": 0.43,
+   "rate": 0.91
+  },
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    541.0
+   ],
+   "phase": 4.75,
+   "rate": 1.07
+  },
+  {
+   "type": "mist",
+   "pos": [
+    936.0,
+    47.0,
+    737.0
+   ],
+   "phase": 1.37,
+   "rate": 0.91
+  },
+  {
+   "type": "mist",
+   "pos": [
+    1132.0,
+    47.0,
+    737.0
+   ],
+   "phase": 6.84,
+   "rate": 1.05
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -1080.0,
+    417.0,
+    -800.0
+   ],
+   "phase": 4.4,
+   "rate": 1.11
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -1080.0,
+    540.0,
+    824.0
+   ],
+   "phase": 2.75,
+   "rate": 1.0
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -883.0,
+    412.0,
+    -800.0
+   ],
+   "phase": 5.34,
+   "rate": 0.91
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -883.0,
+    627.0,
+    824.0
+   ],
+   "phase": 0.6,
+   "rate": 0.95
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -686.0,
+    477.0,
+    -800.0
+   ],
+   "phase": 6.46,
+   "rate": 1.05
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -686.0,
+    672.0,
+    824.0
+   ],
+   "phase": 5.85,
+   "rate": 1.04
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -489.0,
+    474.0,
+    -800.0
+   ],
+   "phase": 1.39,
+   "rate": 1.1
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -489.0,
+    665.0,
+    824.0
+   ],
+   "phase": 0.76,
+   "rate": 1.1
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -292.0,
+    323.0,
+    -800.0
+   ],
+   "phase": 0.98,
+   "rate": 0.93
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -292.0,
+    538.0,
+    824.0
+   ],
+   "phase": 7.19,
+   "rate": 1.08
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -95.0,
+    243.0,
+    -800.0
+   ],
+   "phase": 5.86,
+   "rate": 1.02
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    -95.0,
+    347.0,
+    824.0
+   ],
+   "phase": 1.42,
+   "rate": 0.96
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    102.0,
+    178.0,
+    -800.0
+   ],
+   "phase": 4.25,
+   "rate": 0.94
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    102.0,
+    233.0,
+    824.0
+   ],
+   "phase": 0.33,
+   "rate": 1.01
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    299.0,
+    128.0,
+    -800.0
+   ],
+   "phase": 5.88,
+   "rate": 1.03
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    299.0,
+    140.0,
+    824.0
+   ],
+   "phase": 4.65,
+   "rate": 0.98
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    496.0,
+    100.0,
+    -800.0
+   ],
+   "phase": 4.84,
+   "rate": 1.02
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    496.0,
+    101.0,
+    824.0
+   ],
+   "phase": 1.01,
+   "rate": 1.08
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    693.0,
+    87.0,
+    -800.0
+   ],
+   "phase": 7.44,
+   "rate": 1.0
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    693.0,
+    87.0,
+    824.0
+   ],
+   "phase": 0.61,
+   "rate": 1.06
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    890.0,
+    75.0,
+    -800.0
+   ],
+   "phase": 1.12,
+   "rate": 0.99
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    890.0,
+    81.0,
+    824.0
+   ],
+   "phase": 7.63,
+   "rate": 1.09
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    1087.0,
+    75.0,
+    -800.0
+   ],
+   "phase": 0.85,
+   "rate": 0.91
+  },
+  {
+   "type": "gorge",
+   "pos": [
+    1087.0,
+    75.0,
+    824.0
+   ],
+   "phase": 6.45,
+   "rate": 0.94
+  },
+  {
+   "type": "tailwater",
+   "pos": [
+    -155.0,
+    45.0,
+    -178.0
+   ],
+   "phase": 6.56,
+   "rate": 0.99
+  },
+  {
+   "type": "tailwater",
+   "pos": [
+    -129.0,
+    45.0,
+    -160.0
+   ],
+   "phase": 2.36,
+   "rate": 0.9
+  },
+  {
+   "type": "tailwater",
+   "pos": [
+    -92.0,
+    45.0,
+    -174.0
+   ],
+   "phase": 4.64,
+   "rate": 0.89
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -337.5,
+    180.5,
+    -348.5
+   ],
+   "phase": 1.93,
+   "rate": 1.08
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -285.5,
+    127.5,
+    -355.5
+   ],
+   "phase": 1.24,
+   "rate": 1.1
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -366.5,
+    170.5,
+    -50.5
+   ],
+   "phase": 2.07,
+   "rate": 0.91
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -428.5,
+    238.5,
+    165.5
+   ],
+   "phase": 7.6,
+   "rate": 0.91
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -501.5,
+    436.5,
+    305.5
+   ],
+   "phase": 0.96,
+   "rate": 1.04
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -789.5,
+    615.5,
+    726.5
+   ],
+   "phase": 2.73,
+   "rate": 1.02
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -960.5,
+    771.5,
+    1060.5
+   ],
+   "phase": 1.15,
+   "rate": 0.97
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -484.5,
+    177.5,
+    -24.5
+   ],
+   "phase": 0.49,
+   "rate": 0.91
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -461.5,
+    238.5,
+    143.5
+   ],
+   "phase": 1.46,
+   "rate": 1.03
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -524.5,
+    435.5,
+    268.5
+   ],
+   "phase": 3.68,
+   "rate": 1.02
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -815.5,
+    591.5,
+    691.5
+   ],
+   "phase": 2.15,
+   "rate": 0.96
+  },
+  {
+   "type": "obstruction",
+   "pos": [
+    -984.5,
+    758.5,
+    1021.5
+   ],
+   "phase": 1.83,
+   "rate": 0.87
+  }
+ ],
+ "presets": {
+  "mist": {
+   "distance": 1850,
+   "hysteresis": 58,
+   "anchorToChunk": false,
+   "plume": {
+    "width": 160,
+    "baseWidth": 74,
+    "height": 25,
+    "seconds": 38,
+    "count": 13,
+    "opacity": 0.11,
+    "spread": 0.81,
+    "windScale": 1.04,
+    "bend": 0.42,
+    "color": "#ced8df",
+    "endColor": "#b9c5d0"
+   }
+  },
+  "gorge": {
+   "distance": 2480,
+   "hysteresis": 58,
+   "anchorToChunk": false,
+   "plume": {
+    "width": 279,
+    "baseWidth": 117,
+    "height": 71,
+    "seconds": 45,
+    "count": 21,
+    "opacity": 0.206,
+    "spread": 0.59,
+    "windScale": 1.15,
+    "bend": 0.42,
+    "color": "#bac4c9",
+    "endColor": "#e0e4e6"
+   }
+  },
+  "tailwater": {
+   "distance": 900,
+   "hysteresis": 58,
+   "anchorToChunk": false,
+   "plume": {
+    "width": 64,
+    "baseWidth": 15,
+    "height": 21,
+    "seconds": 12,
+    "count": 24,
+    "opacity": 0.18,
+    "spread": 0.79,
+    "windScale": 1.28,
+    "bend": 0.42,
+    "color": "#e4eeee",
+    "endColor": "#b2c5cf"
+   }
+  },
+  "obstruction": {
+   "distance": 1640,
+   "hysteresis": 32,
+   "anchorToChunk": false,
+   "light": {
+    "color": "#ff4523",
+    "period": 2.83,
+    "radius": 2.42,
+    "duty": 0.128,
+    "minimum": 0.038
+   }
+  }
+ },
+ "atmosphere": {
+  "terrain": "lancang_dam_local_140.gz",
+  "terrainOnly": false,
+  "shade": 0.076,
+  "sunDirection": [
+   0.63,
+   0.5,
+   0.56
+  ],
+  "reflectionBounds": [
+   -1280,
+   -1280,
+   2560
+  ],
+  "water": "#395660",
+  "horizon": "#c8d3db",
+  "cloud": "#7b8b9a",
+  "sun": "#fff0d4",
+  "seamless": true,
+  "mistFloor": 43.896
+ }
+}

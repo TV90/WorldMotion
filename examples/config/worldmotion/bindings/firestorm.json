@@ -1,0 +1,1354 @@
+{
+  "seep_00": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -392,
+          25,
+          618
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -390,
+          25,
+          618
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -394,
+          25,
+          618
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -392,
+          25,
+          620
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -392,
+          25,
+          616
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_01": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -376,
+          25,
+          613
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -374,
+          25,
+          613
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -378,
+          25,
+          613
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -376,
+          25,
+          615
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -376,
+          25,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_02": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -358,
+          24,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -356,
+          24,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -360,
+          24,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -358,
+          24,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -358,
+          24,
+          607
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_03": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -349,
+          24,
+          600
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -347,
+          24,
+          600
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -351,
+          24,
+          600
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -349,
+          24,
+          602
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -349,
+          24,
+          598
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_04": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -327,
+          25,
+          591
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -325,
+          25,
+          591
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -329,
+          25,
+          591
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -327,
+          24,
+          593
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -327,
+          25,
+          589
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_05": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -310,
+          24,
+          599
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -308,
+          24,
+          599
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -312,
+          24,
+          599
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -310,
+          23,
+          601
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -310,
+          24,
+          597
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_06": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -296,
+          23,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -294,
+          23,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -298,
+          23,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -296,
+          22,
+          613
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -296,
+          23,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_07": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -285,
+          22,
+          632
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -283,
+          22,
+          632
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -287,
+          22,
+          632
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -285,
+          22,
+          634
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -285,
+          22,
+          630
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_08": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -268,
+          22,
+          622
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -266,
+          22,
+          622
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -270,
+          22,
+          622
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -268,
+          22,
+          624
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -268,
+          22,
+          620
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_09": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -249,
+          21,
+          620
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -247,
+          21,
+          620
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -251,
+          21,
+          620
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -249,
+          21,
+          622
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -249,
+          21,
+          618
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_10": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -236,
+          21,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -234,
+          21,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -238,
+          21,
+          609
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -236,
+          21,
+          611
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -236,
+          21,
+          607
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_11": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -216,
+          21,
+          605
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -214,
+          21,
+          605
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -218,
+          21,
+          605
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -216,
+          21,
+          607
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -216,
+          21,
+          603
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_12": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -199,
+          22,
+          590
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -197,
+          22,
+          590
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -201,
+          22,
+          590
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -199,
+          22,
+          592
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -199,
+          22,
+          588
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_13": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -182,
+          22,
+          584
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -180,
+          22,
+          584
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -184,
+          22,
+          584
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -182,
+          22,
+          586
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -182,
+          22,
+          582
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_14": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -167,
+          22,
+          577
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -165,
+          22,
+          577
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -169,
+          22,
+          577
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -167,
+          22,
+          579
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -167,
+          22,
+          575
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_15": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -154,
+          21,
+          581
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -152,
+          21,
+          581
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -156,
+          21,
+          581
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -154,
+          21,
+          583
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -154,
+          21,
+          579
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_16": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -316,
+          23,
+          629
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -314,
+          23,
+          629
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -318,
+          23,
+          629
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -316,
+          23,
+          631
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -316,
+          23,
+          627
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_17": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -263,
+          23,
+          590
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -261,
+          23,
+          590
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -265,
+          23,
+          590
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -263,
+          23,
+          592
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -263,
+          23,
+          588
+        ],
+        "block": "minecraft:blackstone"
+      }
+    ]
+  },
+  "seep_18": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -355,
+          23,
+          636
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -353,
+          23,
+          636
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -357,
+          23,
+          636
+        ],
+        "block": "minecraft:gray_terracotta"
+      },
+      {
+        "from": [
+          -355,
+          23,
+          638
+        ],
+        "block": "minecraft:gray_terracotta"
+      },
+      {
+        "from": [
+          -355,
+          23,
+          634
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "seep_19": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -205,
+          20,
+          632
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -203,
+          20,
+          632
+        ],
+        "block": "minecraft:black_terracotta"
+      },
+      {
+        "from": [
+          -207,
+          20,
+          632
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -205,
+          20,
+          634
+        ],
+        "block": "minecraft:blackstone"
+      },
+      {
+        "from": [
+          -205,
+          20,
+          630
+        ],
+        "block": "minecraft:black_terracotta"
+      }
+    ]
+  },
+  "tank_1857": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -300,
+          29,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -295,
+          28,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -305,
+          25,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -300,
+          25,
+          443
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -300,
+          28,
+          433
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "tank_1858": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -332,
+          32,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -327,
+          31,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -337,
+          31,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -332,
+          31,
+          527
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -332,
+          28,
+          517
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "tank_1859": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -256,
+          32,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -251,
+          27,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -261,
+          30,
+          522
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -256,
+          27,
+          527
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -256,
+          31,
+          517
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "tank_1861": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -148,
+          28,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -143,
+          24,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -153,
+          26,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -148,
+          27,
+          443
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -148,
+          27,
+          433
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "tank_1862": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -214,
+          28,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -209,
+          27,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -219,
+          24,
+          438
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -214,
+          27,
+          443
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -214,
+          28,
+          433
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "tank_1863": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -186,
+          30,
+          58
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -181,
+          29,
+          58
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -191,
+          26,
+          58
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -186,
+          29,
+          63
+        ],
+        "block": "minecraft:black_concrete"
+      },
+      {
+        "from": [
+          -186,
+          29,
+          53
+        ],
+        "block": "minecraft:black_concrete"
+      }
+    ]
+  },
+  "well_0": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          -69,
+          30,
+          -45
+        ],
+        "block": "minecraft:yellow_concrete"
+      }
+    ]
+  },
+  "well_1": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          199,
+          46,
+          146
+        ],
+        "block": "minecraft:yellow_concrete"
+      }
+    ]
+  },
+  "well_2": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          -3,
+          37,
+          237
+        ],
+        "block": "minecraft:yellow_concrete"
+      }
+    ]
+  },
+  "well_3": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          -496,
+          24,
+          106
+        ],
+        "block": "minecraft:yellow_concrete"
+      }
+    ]
+  },
+  "exhaust_0": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          270,
+          65,
+          135
+        ],
+        "block": "minecraft:deepslate_tiles"
+      }
+    ]
+  },
+  "exhaust_1": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          259,
+          65,
+          136
+        ],
+        "block": "minecraft:deepslate_tiles"
+      }
+    ]
+  },
+  "car_0": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          291,
+          46,
+          88
+        ],
+        "block": "minecraft:polished_deepslate"
+      }
+    ]
+  },
+  "car_1": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          -256,
+          28,
+          217
+        ],
+        "block": "minecraft:polished_deepslate"
+      }
+    ]
+  },
+  "car_2": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          413,
+          48,
+          -11
+        ],
+        "block": "minecraft:polished_deepslate"
+      }
+    ]
+  },
+  "car_3": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          1,
+          27,
+          -17
+        ],
+        "block": "minecraft:polished_deepslate"
+      }
+    ]
+  },
+  "sand_3": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -314,
+          19,
+          303
+        ],
+        "block": "minecraft:cut_sandstone"
+      }
+    ]
+  },
+  "sand_4": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -40,
+          20,
+          364
+        ],
+        "block": "minecraft:smooth_sandstone"
+      }
+    ]
+  },
+  "sand_5": {
+    "removeOn": "all",
+    "parts": [
+      {
+        "from": [
+          -203,
+          21,
+          -282
+        ],
+        "block": "minecraft:smooth_sandstone"
+      }
+    ]
+  },
+  "stack_light": {
+    "removeOn": "any",
+    "parts": [
+      {
+        "from": [
+          -137,
+          191,
+          110
+        ],
+        "block": "minecraft:red_terracotta"
+      }
+    ]
+  }
+}

@@ -22,7 +22,11 @@ import org.joml.Vector4f;
 
 /** A single active map. Version 2 batches exterior surfaces by position and carries a facade atlas. */
 final class Horizon implements AutoCloseable {
-    static ShaderInstance shader,surface;
+    static ShaderInstance shader,surface,harbourHorizon,harbourSurface;
+    private final boolean harbour;
+    final boolean seamless;
+    static final float FOG_START=48f,FOG_END=1840f;
+    ShaderInstance program(){return harbour?harbourHorizon:shader;}
     private final Matrix4f view=new Matrix4f(),clip=new Matrix4f();
     private final Vector4f[] sides={new Vector4f(),new Vector4f(),new Vector4f(),new Vector4f()};
     private final ArrayList<Tile> tiles=new ArrayList<>();
@@ -32,8 +36,8 @@ final class Horizon implements AutoCloseable {
     private Street street;
     private boolean hasWater;
     private int sceneDepth=-1,depthWidth,depthHeight;
-    private int depthSource=-1,depthFramebuffer=-1;
-    private boolean directDepth;
+    private int depthSource=-1,depthFramebuffer=-1,depthFormat;
+    private boolean directDepth,stencil;
 
     private static final int RES=1024;
     private static final class Tile {
@@ -76,7 +80,11 @@ final class Horizon implements AutoCloseable {
     private void roof(ByteBuffer b,int i){
         int x0=b.getShort(i),y=b.getShort(i+2),z0=b.getShort(i+4);
         int x1=b.getShort(i+12),z1=b.getShort(i+16);
-        if(x0==x1||z0==z1||y<=0||b.getShort(i+14)!=y)return;
+        if(x0==x1||z0==z1||y<=0)return;
+        if(seamless){
+            if(Math.max(Math.abs(x1-x0),Math.abs(z1-z0))>64)return;
+            y=(y+b.getShort(i+8)+b.getShort(i+14)+b.getShort(i+20)+2)/4;
+        }else if(b.getShort(i+14)!=y)return;
         var image=heights.getPixels();
         float s=RES/area.z;
         int right=Math.min(RES,(int)Math.ceil((Math.max(x0,x1)-area.x)*s));
@@ -87,6 +95,8 @@ final class Horizon implements AutoCloseable {
                 if((image.getPixelRGBA(x,z)&255)<h)image.setPixelRGBA(x,z,0xff000000|h);
     }
     Horizon(Scene.Atmosphere config) throws IOException {
+        harbour=config.harbour();
+        seamless=config.seamless && !harbour;
         String file=config.terrain;
         if(!file.matches("[a-zA-Z0-9_-]+[.]gz"))throw new IOException("Invalid horizon file");
         var path=WorldMotion.folder().resolve("horizon").resolve(file);
@@ -125,7 +135,7 @@ final class Horizon implements AutoCloseable {
                     if(kind>7||(kind>=6 && (c&0xffffff)>=patterns))throw new IOException("Invalid horizon material");
                     tile.hasGround|=kind==0;
                     var b=kind==4?water:solid;
-                    if(heights!=null && kind!=0 && kind!=4)roof(buf,28*i);
+                    if(heights!=null && kind!=4 && (kind!=0 || seamless))roof(buf,28*i);
                     for(int j=0;j<4;j++){
                         int offset=28*i+6*j;
                         short x=buf.getShort(offset),y=buf.getShort(offset+2),z=buf.getShort(offset+4);
@@ -144,52 +154,52 @@ final class Horizon implements AutoCloseable {
         }catch(IOException|RuntimeException e){close();throw e;}
         finally{VertexBuffer.unbind();}
     }
-    // Only copy a complete, matching 24-bit depth texture. Keep the framebuffer
-    // path for other drivers, stencil formats and replaced depth attachments.
-    private static boolean canCopyDepth(int framebuffer,int src,int width,int height){
+    // Copy compatible depth textures without converting Forge's packed stencil
+    // attachment to D24. Other formats keep the framebuffer fallback.
+    private static int depthCopyFormat(int framebuffer,int src,int width,int height){
         if(!GL.getCapabilities().OpenGL45 || src<=0 ||
             GL45.glGetNamedFramebufferAttachmentParameteri(framebuffer,GL30.GL_DEPTH_ATTACHMENT,
                 GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)!=GL30.GL_TEXTURE ||
             GL45.glGetNamedFramebufferAttachmentParameteri(framebuffer,GL30.GL_DEPTH_ATTACHMENT,
-                GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)!=src)return false;
-        int format=GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_INTERNAL_FORMAT);
-        if(format!=GL30.GL_DEPTH_COMPONENT24 && !(format==GL30.GL_DEPTH_COMPONENT &&
-            GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_DEPTH_SIZE)==24))return false;
+                GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)!=src)return 0;
         if(GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_WIDTH)!=width ||
-            GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_HEIGHT)!=height)return false;
+            GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_HEIGHT)!=height)return 0;
         int filter=GL45.glGetTextureParameteri(src,GL30.GL_TEXTURE_MIN_FILTER);
-        return filter==GL30.GL_NEAREST || filter==GL30.GL_LINEAR;
-    }
-    private boolean copyDepth(int framebuffer,int src,int width,int height){
-        // Recheck only when the render target changes. Driver queries can stall the render thread.
-        if(framebuffer!=depthFramebuffer || src!=depthSource || width!=depthWidth || height!=depthHeight){
-            depthFramebuffer=framebuffer;
-            depthSource=src;
-            directDepth=canCopyDepth(framebuffer,src,width,height);
-        }
-        if(!directDepth || sceneDepth==-1 || src==sceneDepth || width!=depthWidth || height!=depthHeight)return false;
-        GL45.glCopyImageSubData(src,GL30.GL_TEXTURE_2D,0,0,0,0,sceneDepth,GL30.GL_TEXTURE_2D,0,0,0,0,width,height,1);
-        return true;
+        if(filter!=GL30.GL_NEAREST && filter!=GL30.GL_LINEAR)return 0;
+        int format=GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_INTERNAL_FORMAT);
+        if(format==GL30.GL_DEPTH32F_STENCIL8 || format==GL30.GL_DEPTH_COMPONENT24)return format;
+        if(format==GL30.GL_DEPTH_COMPONENT && GL45.glGetTextureLevelParameteri(src,0,GL30.GL_TEXTURE_DEPTH_SIZE)==24)
+            return GL30.GL_DEPTH_COMPONENT24;
+        return 0;
     }
     // Snapshot before any distant draw. Sampling the live depth attachment would
     // feed earlier LOD triangles back into the coverage test.
     private void captureDepth(com.mojang.blaze3d.pipeline.RenderTarget target){
-        if(copyDepth(target.frameBufferId,target.getDepthTextureId(),target.width,target.height))return;
-        int unit=GlStateManager._getActiveTexture();
+        int src=target.getDepthTextureId(),framebuffer=target.frameBufferId;
+        boolean resized=sceneDepth==-1 || depthWidth!=target.width || depthHeight!=target.height;
+        if(resized || framebuffer!=depthFramebuffer || src!=depthSource || stencil!=target.isStencilEnabled()){
+            depthFramebuffer=framebuffer;
+            depthSource=src;
+            stencil=target.isStencilEnabled();
+            int format=depthCopyFormat(framebuffer,src,target.width,target.height);
+            directDepth=format!=0;
+            if(!directDepth)format=GL30.GL_DEPTH_COMPONENT24;
+            if(resized || format!=depthFormat){
+                depthWidth=target.width;depthHeight=target.height;depthFormat=format;
+                allocateDepth();
+            }
+        }
+        if(directDepth){
+            GL45.glCopyImageSubData(src,GL30.GL_TEXTURE_2D,0,0,0,0,sceneDepth,GL30.GL_TEXTURE_2D,0,0,0,0,depthWidth,depthHeight,1);
+            return;
+        }
         int read=GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int unit=GlStateManager._getActiveTexture();
         RenderSystem.activeTexture(GL30.GL_TEXTURE0);
         int bound=GL30.glGetInteger(GL30.GL_TEXTURE_BINDING_2D);
         try{
-            if(sceneDepth==-1)sceneDepth=TextureUtil.generateTextureId();
             RenderSystem.bindTexture(sceneDepth);
-            if(depthWidth!=target.width || depthHeight!=target.height){
-                depthWidth=target.width;depthHeight=target.height;
-                GL30.glTexImage2D(GL30.GL_TEXTURE_2D,0,GL30.GL_DEPTH_COMPONENT24,depthWidth,depthHeight,
-                    0,GL30.GL_DEPTH_COMPONENT,GL30.GL_UNSIGNED_INT,0L);
-                GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MIN_FILTER,GL30.GL_NEAREST);
-                GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MAG_FILTER,GL30.GL_NEAREST);
-            }
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,target.frameBufferId);
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,framebuffer);
             GL30.glCopyTexSubImage2D(GL30.GL_TEXTURE_2D,0,0,0,0,0,depthWidth,depthHeight);
         }finally{
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,read);
@@ -197,7 +207,33 @@ final class Horizon implements AutoCloseable {
             RenderSystem.activeTexture(unit);
         }
     }
-    void draw(RenderLevelStageEvent event,Vector3f haze,float strength){
+    private void allocateDepth(){
+        if(sceneDepth==-1)sceneDepth=TextureUtil.generateTextureId();
+        int unit=GlStateManager._getActiveTexture();
+        RenderSystem.activeTexture(GL30.GL_TEXTURE0);
+        int bound=GL30.glGetInteger(GL30.GL_TEXTURE_BINDING_2D);
+        try{
+            RenderSystem.bindTexture(sceneDepth);
+            boolean packed=depthFormat==GL30.GL_DEPTH32F_STENCIL8;
+            GL30.glTexImage2D(GL30.GL_TEXTURE_2D,0,depthFormat,depthWidth,depthHeight,0,
+                packed?GL30.GL_DEPTH_STENCIL:GL30.GL_DEPTH_COMPONENT,
+                packed?GL30.GL_FLOAT_32_UNSIGNED_INT_24_8_REV:GL30.GL_UNSIGNED_INT,0L);
+            GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MIN_FILTER,GL30.GL_NEAREST);
+            GL30.glTexParameteri(GL30.GL_TEXTURE_2D,GL30.GL_TEXTURE_MAG_FILTER,GL30.GL_NEAREST);
+        }finally{
+            RenderSystem.bindTexture(bound);
+            RenderSystem.activeTexture(unit);
+        }
+    }
+    private int packColor=-1;
+    private void bindScene(ShaderInstance s){
+        s.safeGetUniform("ShaderPack").set(packColor<0?0f:1f);
+        s.setSampler("Sampler3",sceneDepth);
+        s.setSampler("Sampler4",packColor<0?sceneDepth:packColor);
+    }
+    void draw(RenderLevelStageEvent event,Vector3f haze,float strength,int color){
+        packColor=color;
+        var shader=program();
         if(shader==null)return;
         var eye=event.getCamera().getPosition();
         float x=(float)eye.x,z=(float)eye.z;
@@ -206,7 +242,7 @@ final class Horizon implements AutoCloseable {
         var target=mc.getMainRenderTarget();
         if(target.width<=0 || target.height<=0)return;
         captureDepth(target);
-        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range);
+        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range,seamless);
         view.set(RenderSystem.getModelViewMatrix()).mul(event.getPoseStack().last().pose()).translate(-x,(float)-eye.y,-z);
         clip.set(event.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
@@ -214,6 +250,7 @@ final class Horizon implements AutoCloseable {
         shader.safeGetUniform("Eye").set(x,(float)eye.y,z);
         shader.safeGetUniform("Range").set(range,strength);
         shader.safeGetUniform("Extent").set(area.z);
+        if(!harbour)shader.safeGetUniform("Transition").set(FOG_START,seamless?FOG_END:0f,(float)mc.level.getMinSection());
         RenderSystem.enableDepthTest();RenderSystem.depthMask(true);RenderSystem.disableCull();
         int savedLight=RenderSystem.getShaderTexture(2);
         try{
@@ -221,12 +258,12 @@ final class Horizon implements AutoCloseable {
             int light=RenderSystem.getShaderTexture(2);
             shader.setSampler("Sampler0",atlas==null?light:atlas.getId());
             coverage.bind(shader);
-            shader.setSampler("Sampler3",sceneDepth);
+            bindScene(shader);
             shader.setSampler("Sampler2",light);
             shader.safeGetUniform("ModelViewMat").set(view);
             shader.safeGetUniform("ProjMat").set(event.getProjectionMatrix());
             shader.apply();
-            for(var tile:tiles)if(tile.mesh!=null && tile.visible(sides,coverage)){
+            for(var tile:tiles)if(tile.mesh!=null && tile.visible(sides,packColor<0?coverage:null)){
                 tile.mesh.bind();tile.mesh.draw();
             }
         }finally{
@@ -237,6 +274,7 @@ final class Horizon implements AutoCloseable {
     }
     // Render after translucent blocks. Water spans both resident and missing chunks.
     void surfaces(RenderLevelStageEvent e,Vector3f haze,Vector3f sun,float daylight,float time){
+        var surface=harbour?harbourSurface:Horizon.surface;
         if(surface==null||(!hasWater && street==null))return;
         var mc=Minecraft.getInstance();
         var eye=e.getCamera().getPosition();
@@ -247,13 +285,16 @@ final class Horizon implements AutoCloseable {
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
         if(street!=null)street.update(mc.level,eye);
         int saved=RenderSystem.getShaderTexture(2);
-        RenderSystem.enableDepthTest();RenderSystem.depthMask(false);RenderSystem.disableCull();
+        // Only the solid river surface occludes subsequent mist. Its depth must not
+        // depend on whether the native translucent water pass ran below it.
+        RenderSystem.enableDepthTest();RenderSystem.depthMask(seamless);RenderSystem.disableCull();
         RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();
         try{
             mc.gameRenderer.lightTexture().turnOnLightLayer();
             int light=RenderSystem.getShaderTexture(2);
             s.setSampler("Sampler0",heights==null?light:heights.getId());
             s.setSampler("Sampler2",light);
+            bindScene(s);
             s.safeGetUniform("ModelViewMat").set(view);
             s.safeGetUniform("ProjMat").set(e.getProjectionMatrix());
             s.safeGetUniform("Eye").set((float)eye.x,(float)eye.y,(float)eye.z);
@@ -262,11 +303,12 @@ final class Horizon implements AutoCloseable {
             s.safeGetUniform("Haze").set(haze);
             s.safeGetUniform("SunDir").set(sun);
             s.safeGetUniform("Weather").set(time,daylight,range);
+            if(!harbour)s.safeGetUniform("River").set(seamless?1f:0f);
             s.apply();
             for(var tile:tiles)if(tile.water!=null && tile.visible(sides,null)){
                 tile.water.bind();tile.water.draw();
             }
-            if(street!=null)street.draw();
+            if(street!=null){RenderSystem.depthMask(false);street.draw();}
         }finally{
             s.clear();VertexBuffer.unbind();RenderSystem.setShaderTexture(2,saved);
             RenderSystem.depthMask(true);RenderSystem.disableBlend();

@@ -5,6 +5,7 @@
     "attributes": ["Position", "UV0", "UV2", "Color"],
     "samplers": [{"name": "Sampler0"}, {"name": "Sampler1"}, {"name": "Sampler2"}],
     "uniforms": [
+        {"name":"WaterPlane","type":"float","count":4,"values":[0,0,0,32768]},
         {"name":"Airflow","type":"float","count":2,"values":[0.0,0.0]},
         {"name":"HorizonDepth","type":"float","count":1,"values":[0.0]},
         {"name":"FlowTime","type":"float","count":1,"values":[0.0]},

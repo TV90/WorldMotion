@@ -1,8 +1,10 @@
 {
  "blend":{"func":"add","srcrgb":"srcalpha","dstrgb":"1-srcalpha"},
  "vertex":"worldmotion:horizon","fragment":"worldmotion:horizon",
- "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler1"},{"name":"Sampler2"},{"name":"Sampler3"}],
+ "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler1"},{"name":"Sampler2"},{"name":"Sampler3"},{"name":"Sampler4"}],
  "uniforms":[
+  {"name":"ShaderPack","type":"float","count":1,"values":[0]},
+  {"name":"Transition","type":"float","count":3,"values":[0,0,0]},
   {"name":"ChunkOrigin","type":"float","count":2,"values":[0,0]},
   {"name":"Extent","type":"float","count":1,"values":[0]},
   {"name":"ModelViewMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},

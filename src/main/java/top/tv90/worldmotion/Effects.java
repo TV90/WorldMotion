@@ -51,7 +51,7 @@ final class Effects implements AutoCloseable {
     private float[] wind;
     private float x,y,z;
 
-    void render(Actor[] actors,float[] airflow,Vec3 origin,Matrix4f camera,Matrix4f proj,Matrix4f pose,double time,boolean horizon){
+    void render(Actor[] actors,float[] airflow,Vec3 origin,Matrix4f camera,Matrix4f proj,Matrix4f pose,double time,boolean horizon,float floor){
         if(sprites==null||shader==null)return;
         view=camera;eye=origin;wind=airflow;
         // soft.vsh remaps depth at the horizon. Test only the screen edges, never the far plane.
@@ -89,6 +89,9 @@ final class Effects implements AutoCloseable {
         RenderSystem.setShaderTexture(0,sprites);
         gpu.bind();gpu.upload(data);
         shader.safeGetUniform("HorizonDepth").set(horizon?1f:0f);
+        // Sprite vertices are already in camera space. Transform the horizontal water plane to match.
+        float h=(float)eye.y-floor-view.m10()*view.m30()-view.m11()*view.m31()-view.m12()*view.m32();
+        shader.safeGetUniform("WaterPlane").set(view.m10(),view.m11(),view.m12(),h);
         shader.safeGetUniform("FlowTime").set((float)(time%4096));
         shader.safeGetUniform("Airflow").set(wind[0],wind[2]);
         int saved=RenderSystem.getShaderTexture(1);

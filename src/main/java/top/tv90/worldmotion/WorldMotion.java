@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import com.mojang.brigadier.Command;
 import com.mojang.logging.LogUtils;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -53,6 +54,16 @@ public final class WorldMotion {
             event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"surface"),
                 com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.surface=shader);
+            // Register once. Each stage selects its own programs without reloading client resources.
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"harbour_overcast"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION),shader->Overcast.harbourSky=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"harbour_horizon"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.harbourHorizon=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"harbour_surface"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.harbourSurface=shader);
         }
         @SubscribeEvent public static void find(AddPackFindersEvent event){
             if(event.getPackType()!=PackType.CLIENT_RESOURCES)return;
@@ -158,20 +169,54 @@ public final class WorldMotion {
             if(event.getSound() instanceof MovieScreen.Track track)track.started=System.nanoTime();
         }
         @SubscribeEvent public static void distance(ViewportEvent.RenderFog event){
-            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level)
+            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level && !ShaderPacks.active())
                 stage.sky.distance(event);
         }
         @SubscribeEvent public static void fog(ViewportEvent.ComputeFogColor event){
             if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level)
                 stage.sky.fog(event,level);
         }
+        private static final org.joml.Matrix4f packView=new org.joml.Matrix4f();
+        private static boolean haveView;
         @SubscribeEvent public static void draw(RenderLevelStageEvent event){
-            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level
-                && event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY)stage.sky.sky(event,level);
-            if(stage!=null && enabled && stage.sky!=null && level==Minecraft.getInstance().level
-                && event.getStage()==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)stage.sky.ground(event,level);
-            if(stage!=null && enabled && event.getStage()==RenderLevelStageEvent.Stage.AFTER_PARTICLES
-                && level==Minecraft.getInstance().level)stage.render(event);
+            var mc=Minecraft.getInstance();
+            if(stage==null || !enabled || level!=mc.level)return;
+            var phase=event.getStage();
+            if(ShaderPacks.shadow())return;
+            if(ShaderPacks.active()){
+                // Oculus resolves the pack at the end of LevelRenderer. Drawing into its
+                // G-buffer before that would lose the LOD or contaminate material targets.
+                // Forge 1.20.1 passes the projection stack to AFTER_LEVEL. Preserve
+                // the earlier world transform, including camera roll, for this frame.
+                var stack=event.getPoseStack();
+                if(phase!=RenderLevelStageEvent.Stage.AFTER_LEVEL){
+                    if(phase==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || phase==RenderLevelStageEvent.Stage.AFTER_PARTICLES){
+                        packView.set(RenderSystem.getModelViewMatrix()).mul(stack.last().pose());
+                        haveView=true;
+                    }
+                    return;
+                }
+                mc.getMainRenderTarget().bindWrite(true);
+                RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
+                stack.pushPose();
+                try{
+                    if(!haveView){
+                        var camera=event.getCamera();
+                        packView.rotationX((float)Math.toRadians(camera.getXRot()))
+                            .rotateY((float)Math.toRadians(camera.getYRot()+180));
+                    }
+                    stack.last().pose().set(RenderSystem.getModelViewMatrix()).invert().mul(packView);
+                    if(stage.sky!=null)stage.sky.ground(event,level);
+                    stage.render(event);
+                }finally{
+                    haveView=false;
+                    stack.popPose();
+                }
+                return;
+            }
+            if(phase==RenderLevelStageEvent.Stage.AFTER_SKY && stage.sky!=null)stage.sky.sky(event,level);
+            if(phase==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && stage.sky!=null)stage.sky.ground(event,level);
+            if(phase==RenderLevelStageEvent.Stage.AFTER_PARTICLES)stage.render(event);
         }
         @SubscribeEvent public static void commands(RegisterClientCommandsEvent event){
             Command<net.minecraft.commands.CommandSourceStack> state=ctx->{

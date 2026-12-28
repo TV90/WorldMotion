@@ -7,6 +7,7 @@ uniform sampler2D Sampler2;
 uniform float FlowTime;
 in vec2 texCoord0;
 in vec4 vertexColor;
+in float aboveWater;
 out vec4 fragColor;
 
 float hash(vec2 p) {
@@ -78,7 +79,10 @@ void main() {
     if (uv.x<=1.) {
         // White trails and smoke respond to sky light. The second atlas cell is emissive.
         vec4 pixel=texture(Sampler0,abs(uv))*vertexColor;
-        if (uv.x<.5) pixel.rgb*=texelFetch(Sampler2,ivec2(0,15),0).rgb;
+        if (uv.x<.5){
+            pixel.a*=smoothstep(.0,14.,aboveWater);
+            pixel.rgb*=texelFetch(Sampler2,ivec2(0,15),0).rgb;
+        }
         fragColor=pixel;
         return;
     }

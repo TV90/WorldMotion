@@ -56,7 +56,16 @@ final class Actor {
         dist=Math.sqrt(eye.distanceToSqr(x,y,z));
         // Sound and drifting particles must not depend on whether their base is in the camera frustum.
         loaded=true;
-        if(p.anchorToChunk){
+        // A remote mast has no client chunk. Only trust it when outside the compiled area.
+        if(p.distant && support!=null && binding==null && at.panel==null
+                && (!mc.level.getChunkSource().hasChunk(support.getX()>>4,support.getZ()>>4)
+                    || !mc.levelRenderer.isChunkCompiled(support))){
+            double r=16.*Math.max(1,mc.options.getEffectiveRenderDistance()-2);
+            loaded=(x-eye.x)*(x-eye.x)+(z-eye.z)*(z-eye.z)>r*r;
+            draw=loaded && active && dist<=p.distance+(draw?p.hysteresis:0);
+            return;
+        }
+        if(p.anchorToChunk && !p.distant){
             double limit=16.*Math.max(1,mc.options.getEffectiveRenderDistance()-1);
             double rx=x-eye.x,rz=z-eye.z;
             loaded=rx*rx+rz*rz<limit*limit && mc.level.getChunkSource().hasChunk(((int)Math.floor(x))>>4,((int)Math.floor(z))>>4);

@@ -19,6 +19,15 @@ float cloud(vec2 p){
                mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
 }
 void main(){
+    if(Opacity< -2.5){
+        vec3 src=texelFetch(Sampler0,ivec2(gl_FragCoord.xy),0).rgb;
+        float l=dot(src,vec3(.2126,.7152,.0722));
+        float hot=smoothstep(.42,.78,src.r)*smoothstep(.24,.58,src.r-src.b);
+        vec3 film=mix(vec3(l),src,.34);
+        film=pow(max(film,vec3(0.)),vec3(1.19))*.49;
+        film+=mix(vec3(.007,.013,.025),vec3(.035,.022,.017),smoothstep(.22,.74,l));
+        fragColor=vec4(mix(src,film,Day*(1.-.82*hot)),1.);return;
+    }
     if(Opacity< -1.){
         // Split the sunlit stone from the cool shade, without lifting the black point of dark glass.
         vec3 src=texelFetch(Sampler0,ivec2(gl_FragCoord.xy),0).rgb;
@@ -38,6 +47,16 @@ void main(){
     float n=0.;
     float w=.53;
     for(int i=0;i<5;i++){n+=cloud(p)*w; p=rot*p+19.4; w*=.49;}
+    if(Opacity>1.){
+        float br=max(0.,dot(r,normalize(vec3(-.85,.08,.53))));
+        float height=smoothstep(-.055,.63,r.y+.22*(n-.47));
+        float cover=smoothstep(.18,.84,n);
+        vec3 high=Storm*mix(.80,1.29,1.-cover);
+        vec3 low=mix(Horizon*.65,Horizon,.22+.78*pow(br,2.7));
+        vec3 sky=mix(low,high,pow(height,.58));
+        sky+=Sun*(.16*pow(br,8.)+.09*pow(br,32.))*(1.-cover*.74);
+        fragColor=vec4(sky,Opacity-2.);return;
+    }
     if(SunDir.y>0.){
         float s=max(0.,dot(r,SunDir));
         float high=smoothstep(-.025,.78,r.y);

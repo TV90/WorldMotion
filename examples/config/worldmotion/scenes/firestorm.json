@@ -1,0 +1,775 @@
+{
+  "save": "Operation_Firestorm_BF4_140",
+  "bindings": "firestorm.json",
+  "dimension": "minecraft:overworld",
+  "sprites": "oss:textures/air.png",
+  "wind": [
+    -1.5,
+    0,
+    -11.4
+  ],
+  "maxVoices": 6,
+  "models": {},
+  "atmosphere": {
+    "terrain": "firestorm.gz",
+    "horizon": "#bdb6ac",
+    "cloud": "#4c5056",
+    "sun": "#ffe6b8",
+    "shade": 0.235
+  },
+  "presets": {
+    "reservoir": {
+      "distance": 1250,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 13,
+        "height": 32,
+        "count": 32,
+        "color": "#fff2b3",
+        "volume": true
+      },
+      "plume": {
+        "width": 43,
+        "baseWidth": 5,
+        "height": 132,
+        "seconds": 21,
+        "count": 53,
+        "opacity": 0.84,
+        "windScale": 0.75,
+        "bend": 0.88,
+        "spread": 0.83,
+        "color": "#191717",
+        "endColor": "#424145"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 142,
+        "volume": 0.47,
+        "pitch": 0.95
+      }
+    },
+    "smoulder": {
+      "distance": 850,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "plume": {
+        "width": 20,
+        "baseWidth": 3,
+        "height": 64,
+        "seconds": 15,
+        "count": 28,
+        "opacity": 0.34,
+        "windScale": 0.5,
+        "bend": 0.69,
+        "spread": 0.83,
+        "color": "#413c38",
+        "endColor": "#696562"
+      }
+    },
+    "rift": {
+      "distance": 1590,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 15,
+        "height": 48,
+        "count": 32,
+        "color": "#fff2b3",
+        "volume": true
+      },
+      "plume": {
+        "width": 103,
+        "baseWidth": 8,
+        "height": 232,
+        "seconds": 34,
+        "count": 84,
+        "opacity": 0.98,
+        "windScale": 1.79,
+        "bend": 0.94,
+        "spread": 1.12,
+        "color": "#161516",
+        "endColor": "#363538"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 183,
+        "volume": 0.54,
+        "pitch": 0.77
+      }
+    },
+    "front": {
+      "distance": 1380,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 11,
+        "height": 29,
+        "count": 24,
+        "color": "#fff2b3",
+        "volume": true
+      },
+      "plume": {
+        "width": 56,
+        "baseWidth": 5,
+        "height": 152,
+        "seconds": 23,
+        "count": 43,
+        "opacity": 0.84,
+        "windScale": 1.06,
+        "bend": 0.86,
+        "spread": 0.85,
+        "color": "#201b19",
+        "endColor": "#504c49"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 104,
+        "volume": 0.32,
+        "pitch": 0.8
+      }
+    },
+    "pool": {
+      "distance": 1050,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 7,
+        "height": 16,
+        "count": 24,
+        "color": "#fff2b3",
+        "volume": true
+      }
+    },
+    "cinder": {
+      "distance": 900,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 4,
+        "height": 9,
+        "count": 24,
+        "color": "#fff2b3",
+        "volume": true
+      }
+    },
+    "valve": {
+      "distance": 700,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 3.5,
+        "height": 22,
+        "count": 32,
+        "color": "#fff2b3",
+        "jet": true,
+        "volume": true
+      },
+      "plume": {
+        "width": 11,
+        "baseWidth": 1.45,
+        "height": 41,
+        "seconds": 10,
+        "count": 30,
+        "opacity": 0.61,
+        "windScale": 0.42,
+        "bend": 0.76,
+        "spread": 0.66,
+        "color": "#241f1d",
+        "endColor": "#555255"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 91,
+        "volume": 0.53,
+        "pitch": 1.17
+      }
+    },
+    "vent": {
+      "distance": 550,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "fire": {
+        "radius": 1.68,
+        "height": 6.7,
+        "count": 24,
+        "color": "#fff2b3",
+        "volume": true
+      },
+      "plume": {
+        "width": 6.7,
+        "baseWidth": 1.22,
+        "height": 21,
+        "seconds": 6.5,
+        "count": 25,
+        "opacity": 0.74,
+        "windScale": 0.31,
+        "bend": 0.68,
+        "spread": 0.75,
+        "color": "#241f1d",
+        "endColor": "#555255"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 34,
+        "volume": 0.23,
+        "pitch": 1.23
+      }
+    },
+    "wreck": {
+      "distance": 295,
+      "hysteresis": 29.5,
+      "anchorToChunk": true,
+      "fire": {
+        "radius": 1.6,
+        "height": 4.25,
+        "count": 24,
+        "color": "#fff2b3",
+        "volume": true
+      },
+      "plume": {
+        "width": 6.2,
+        "baseWidth": 0.64,
+        "height": 16,
+        "seconds": 6,
+        "count": 19,
+        "opacity": 0.48,
+        "windScale": 0.3,
+        "bend": 0.6,
+        "spread": 0.83,
+        "color": "#241f1d",
+        "endColor": "#555255"
+      },
+      "sound": {
+        "id": "oss:oil",
+        "range": 40,
+        "volume": 0.26,
+        "pitch": 1.1
+      }
+    },
+    "dust": {
+      "distance": 380,
+      "hysteresis": 38.0,
+      "anchorToChunk": true,
+      "plume": {
+        "width": 8,
+        "baseWidth": 1.2,
+        "height": 3.6,
+        "seconds": 9,
+        "count": 22,
+        "opacity": 0.125,
+        "windScale": 0.65,
+        "bend": 0.09,
+        "spread": 1.22,
+        "color": "#c4a37c",
+        "endColor": "#d1c4b3"
+      }
+    },
+    "hazard": {
+      "distance": 660,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "light": {
+        "radius": 1.38,
+        "period": 2.35,
+        "minimum": 0.04,
+        "duty": 0.28,
+        "color": "#ff3524"
+      }
+    },
+    "wind": {
+      "distance": 3100,
+      "hysteresis": 40,
+      "anchorToChunk": false,
+      "sound": {
+        "id": "oss:wind",
+        "volume": 0.29,
+        "pitch": 0.84,
+        "range": 3000,
+        "relative": true
+      }
+    }
+  },
+  "instances": [
+    {
+      "type": "wind",
+      "pos": [
+        0.5,
+        43.045,
+        0.5
+      ],
+      "phase": 0.0,
+      "rate": 0.91
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -391.5,
+        26.045,
+        618.5
+      ],
+      "phase": 3.192,
+      "rate": 0.952,
+      "binding": "seep_00"
+    },
+    {
+      "type": "front",
+      "pos": [
+        -375.5,
+        26.045,
+        613.5
+      ],
+      "phase": 6.383,
+      "rate": 0.993,
+      "binding": "seep_01"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -357.5,
+        25.045,
+        609.5
+      ],
+      "phase": 9.575,
+      "rate": 1.035,
+      "binding": "seep_02"
+    },
+    {
+      "type": "rift",
+      "pos": [
+        -348.5,
+        25.045,
+        600.5
+      ],
+      "phase": 12.767,
+      "rate": 1.077,
+      "binding": "seep_03"
+    },
+    {
+      "type": "front",
+      "pos": [
+        -326.5,
+        26.045,
+        591.5
+      ],
+      "phase": 15.959,
+      "rate": 0.939,
+      "binding": "seep_04"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -309.5,
+        25.045,
+        599.5
+      ],
+      "phase": 19.15,
+      "rate": 0.98,
+      "binding": "seep_05"
+    },
+    {
+      "type": "rift",
+      "pos": [
+        -295.5,
+        24.045,
+        611.5
+      ],
+      "phase": 22.342,
+      "rate": 1.022,
+      "binding": "seep_06"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -284.5,
+        23.045,
+        632.5
+      ],
+      "phase": 25.534,
+      "rate": 1.064,
+      "binding": "seep_07"
+    },
+    {
+      "type": "front",
+      "pos": [
+        -267.5,
+        23.045,
+        622.5
+      ],
+      "phase": 28.725,
+      "rate": 0.925,
+      "binding": "seep_08"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -248.5,
+        22.045,
+        620.5
+      ],
+      "phase": 2.917,
+      "rate": 0.967,
+      "binding": "seep_09"
+    },
+    {
+      "type": "rift",
+      "pos": [
+        -235.5,
+        22.045,
+        609.5
+      ],
+      "phase": 6.109,
+      "rate": 1.009,
+      "binding": "seep_10"
+    },
+    {
+      "type": "front",
+      "pos": [
+        -215.5,
+        22.045,
+        605.5
+      ],
+      "phase": 9.3,
+      "rate": 1.05,
+      "binding": "seep_11"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -198.5,
+        23.045,
+        590.5
+      ],
+      "phase": 12.492,
+      "rate": 0.912,
+      "binding": "seep_12"
+    },
+    {
+      "type": "rift",
+      "pos": [
+        -181.5,
+        23.045,
+        584.5
+      ],
+      "phase": 15.684,
+      "rate": 0.954,
+      "binding": "seep_13"
+    },
+    {
+      "type": "pool",
+      "pos": [
+        -166.5,
+        23.045,
+        577.5
+      ],
+      "phase": 18.876,
+      "rate": 0.996,
+      "binding": "seep_14"
+    },
+    {
+      "type": "front",
+      "pos": [
+        -153.5,
+        22.045,
+        581.5
+      ],
+      "phase": 22.067,
+      "rate": 1.037,
+      "binding": "seep_15"
+    },
+    {
+      "type": "cinder",
+      "pos": [
+        -315.5,
+        24.045,
+        629.5
+      ],
+      "phase": 25.259,
+      "rate": 1.079,
+      "binding": "seep_16"
+    },
+    {
+      "type": "cinder",
+      "pos": [
+        -262.5,
+        24.045,
+        590.5
+      ],
+      "phase": 28.451,
+      "rate": 0.941,
+      "binding": "seep_17"
+    },
+    {
+      "type": "cinder",
+      "pos": [
+        -354.5,
+        24.045,
+        636.5
+      ],
+      "phase": 2.642,
+      "rate": 0.982,
+      "binding": "seep_18"
+    },
+    {
+      "type": "cinder",
+      "pos": [
+        -204.5,
+        21.045,
+        632.5
+      ],
+      "phase": 5.834,
+      "rate": 1.024,
+      "binding": "seep_19"
+    },
+    {
+      "type": "reservoir",
+      "pos": [
+        -299.5,
+        30.045,
+        438.5
+      ],
+      "phase": 9.026,
+      "rate": 1.066,
+      "binding": "tank_1857"
+    },
+    {
+      "type": "smoulder",
+      "pos": [
+        -331.5,
+        33.045,
+        522.5
+      ],
+      "phase": 12.217,
+      "rate": 0.927,
+      "binding": "tank_1858"
+    },
+    {
+      "type": "reservoir",
+      "pos": [
+        -255.5,
+        33.045,
+        522.5
+      ],
+      "phase": 15.409,
+      "rate": 0.969,
+      "binding": "tank_1859"
+    },
+    {
+      "type": "reservoir",
+      "pos": [
+        -147.5,
+        29.045,
+        438.5
+      ],
+      "phase": 18.601,
+      "rate": 1.011,
+      "binding": "tank_1861"
+    },
+    {
+      "type": "smoulder",
+      "pos": [
+        -213.5,
+        29.045,
+        438.5
+      ],
+      "phase": 21.793,
+      "rate": 1.052,
+      "binding": "tank_1862"
+    },
+    {
+      "type": "smoulder",
+      "pos": [
+        -185.5,
+        31.045,
+        58.5
+      ],
+      "phase": 24.984,
+      "rate": 0.914,
+      "binding": "tank_1863"
+    },
+    {
+      "type": "valve",
+      "pos": [
+        -68.5,
+        31.045,
+        -44.5
+      ],
+      "phase": 28.176,
+      "rate": 0.956,
+      "binding": "well_0",
+      "outlet": [
+        0,
+        13,
+        0
+      ]
+    },
+    {
+      "type": "valve",
+      "pos": [
+        199.5,
+        47.045,
+        146.5
+      ],
+      "phase": 2.368,
+      "rate": 0.998,
+      "binding": "well_1",
+      "outlet": [
+        0,
+        13,
+        0
+      ]
+    },
+    {
+      "type": "valve",
+      "pos": [
+        -2.5,
+        38.045,
+        237.5
+      ],
+      "phase": 5.559,
+      "rate": 1.039,
+      "binding": "well_2",
+      "outlet": [
+        0,
+        13,
+        0
+      ]
+    },
+    {
+      "type": "valve",
+      "pos": [
+        -495.5,
+        25.045,
+        106.5
+      ],
+      "phase": 8.751,
+      "rate": 1.081,
+      "binding": "well_3",
+      "outlet": [
+        0,
+        13,
+        0
+      ]
+    },
+    {
+      "type": "vent",
+      "pos": [
+        270.5,
+        66.045,
+        135.5
+      ],
+      "phase": 11.943,
+      "rate": 0.943,
+      "binding": "exhaust_0",
+      "outlet": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "type": "vent",
+      "pos": [
+        259.5,
+        66.045,
+        136.5
+      ],
+      "phase": 15.134,
+      "rate": 0.984,
+      "binding": "exhaust_1",
+      "outlet": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "type": "wreck",
+      "pos": [
+        291.5,
+        47.045,
+        88.5
+      ],
+      "phase": 18.326,
+      "rate": 1.026,
+      "binding": "car_0"
+    },
+    {
+      "type": "wreck",
+      "pos": [
+        -255.5,
+        29.045,
+        217.5
+      ],
+      "phase": 21.518,
+      "rate": 1.068,
+      "binding": "car_1"
+    },
+    {
+      "type": "wreck",
+      "pos": [
+        413.5,
+        49.045,
+        -10.5
+      ],
+      "phase": 24.71,
+      "rate": 0.93,
+      "binding": "car_2"
+    },
+    {
+      "type": "wreck",
+      "pos": [
+        1.5,
+        28.045,
+        -16.5
+      ],
+      "phase": 27.901,
+      "rate": 0.971,
+      "binding": "car_3"
+    },
+    {
+      "type": "dust",
+      "pos": [
+        -313.5,
+        20.045,
+        303.5
+      ],
+      "phase": 2.093,
+      "rate": 1.013,
+      "binding": "sand_3"
+    },
+    {
+      "type": "dust",
+      "pos": [
+        -39.5,
+        21.045,
+        364.5
+      ],
+      "phase": 5.285,
+      "rate": 1.055,
+      "binding": "sand_4"
+    },
+    {
+      "type": "dust",
+      "pos": [
+        -202.5,
+        22.045,
+        -281.5
+      ],
+      "phase": 8.476,
+      "rate": 0.916,
+      "binding": "sand_5"
+    },
+    {
+      "type": "hazard",
+      "pos": [
+        -136.5,
+        192.045,
+        110.5
+      ],
+      "phase": 11.668,
+      "rate": 0.958,
+      "binding": "stack_light"
+    }
+  ]
+}

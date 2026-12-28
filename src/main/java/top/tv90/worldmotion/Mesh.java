@@ -28,9 +28,10 @@ final class Mesh implements AutoCloseable {
     private final Matrix4f transform=new Matrix4f();
     final float radius,flutter;
     final int minLight;
+    private final boolean surfaceBias;
 
     Mesh(ResourceManager resources,Scene.Model m) throws IOException {
-        flutter=m.flutter;minLight=m.minLight;
+        flutter=m.flutter;minLight=m.minLight;surfaceBias=m.surfaceBias;
         texture=ResourceLocation.parse(m.texture);
         var source=ResourceLocation.parse(m.file);
         resources.getResourceOrThrow(texture);
@@ -91,6 +92,7 @@ final class Mesh implements AutoCloseable {
     void draw(Matrix4f view, Matrix4f projection){
         view.mul(transform);
         RenderSystem.setShaderTexture(0,texture);
+        shader.safeGetUniform("SurfaceBias").set(surfaceBias?1f:0f);
         if(triangles!=null)draw(triangles,view,projection);
         if(quads!=null)draw(quads,view,projection);
     }

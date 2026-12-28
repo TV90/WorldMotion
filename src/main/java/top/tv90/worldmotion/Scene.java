@@ -17,8 +17,11 @@ final class Scene {
     Atmosphere atmosphere;
     static final class Atmosphere {
         String horizon, cloud, sun, terrain;
+        String shaderProfile="default";
+        boolean harbour(){return "harbour".equals(shaderProfile);}
         float shade;
-        boolean terrainOnly;
+        boolean terrainOnly, seamless;
+        float mistFloor=-32768f;
         float[] sunDirection, reflectionBounds;
         String water;
         String[] pavement;
@@ -42,11 +45,12 @@ final class Scene {
         float[] rotate=ZERO, offset=ZERO;
         float scale=1, flutter;
         int minLight, mipLevels;
+        boolean surfaceBias;
     }
     static final class Preset {
         String model;
         float distance, hysteresis;
-        boolean anchorToChunk=true;
+        boolean anchorToChunk=true, distant;
         float[] spin=ZERO, swing=ZERO;
         float period=1, interval, duration;
         Route route;
@@ -157,6 +161,7 @@ final class Scene {
         vec(wind,"wind");
         if(atmosphere!=null){
             var a=atmosphere;
+            require("default".equals(a.shaderProfile) || a.harbour(),"atmosphere.shaderProfile");
             if(a.sunDirection!=null){
                 vec(a.sunDirection,"sunDirection");
                 require(a.sunDirection[1]>0,"sunDirection.y");

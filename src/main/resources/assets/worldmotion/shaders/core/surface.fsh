@@ -1,6 +1,13 @@
 #version 150
+uniform float ShaderPack;
+uniform mat4 ProjMat;
+float nativeDistance(float depth,float radius){
+    return radius*gl_FragCoord.w*ProjMat[3][2]/(2.*depth-1.+ProjMat[2][2]);
+}
+uniform sampler2D Sampler3,Sampler4;
 uniform vec3 Weather,Eye,Area,Water,Haze,SunDir;
 uniform sampler2D Sampler0;
+uniform float River;
 in vec3 world,light;
 in vec4 material;
 out vec4 fragColor;
@@ -36,6 +43,38 @@ vec2 reflectCity(vec3 r,vec2 ripple,float d){
     }
     return vec2(hit,lit);
 }
+// Use the same world-space field above native chunks, through the handoff and to the far shore.
+vec3 riverLight(vec3 ray,vec2 q,float d,float px,vec2 ripple,float day,float t){
+    float fade=1.-smoothstep(.22,1.7,px);
+    float chop=(noise(q*vec2(.62,2.86)+vec2(.21*t,1.14*t)+ripple)-.5)*fade;
+    float fine=(noise(q*vec2(2.65,6.35)-vec2(t*.44,2.2*t))-.5)*(1.-smoothstep(.11,.51,px));
+    vec2 waves=ripple*vec2(.41,.56)+vec2(chop*.36+fine*.24,chop*.53-fine*.38);
+    vec3 N=normalize(vec3(.22*waves.x,1.,.29*waves.y));
+    float angle=clamp(-dot(ray,N),0.,1.);
+    float fresnel=.10+.69*pow(1.-angle,3.3);
+    vec2 dir=ray.xz/max(length(ray.xz),.0001);
+    float slope=max(.001,(-ray.y+.06*waves.y)/max(.02,length(ray.xz)));
+    float hit=0.,stepSize=2.6+.003*d;
+    for(int i=0;i<18;i++){
+        vec2 at=world.xz+(dir+.055*waves)*stepSize;
+        vec2 uv=(at-Area.xy)/Area.z;
+        if(any(lessThan(uv,vec2(.001))) || any(greaterThan(uv,vec2(.999))))break;
+        float h=textureLod(Sampler0,uv,0.).r*1020.-world.y;
+        hit=max(hit,smoothstep(.7,5.8+.028*stepSize,h-slope*stepSize));
+        stepSize=stepSize*1.31+2.;
+    }
+    float shine=max(dot(reflect(ray,N),SunDir),0.);
+    float glow=pow(shine,72.);
+    float spark=pow(shine,760.);
+    float sky=pow(1.-abs(ray.y),2.);
+    vec3 over=mix(vec3(.31,.50,.64),Haze,.29+.58*sky);
+    over=mix(over,Water*vec3(.68,.76,.69),hit*.82);
+    vec3 water=mix(Water*(.84+.14*sky+.12*waves.y),over,fresnel);
+    water+=vec3(1.,.84,.61)*(.10*glow+.76*spark)*(1.-.9*hit);
+    water+=vec3(.025,.044,.049)*(waves.x+waves.y+chop+fine);
+    vec3 night=vec3(.015,.042,.069)+.20*water;
+    return mix(night,water,day);
+}
 void main(){
     vec3 delta=world-Eye;
     float d=length(delta.xz),day=Weather.y,t=Weather.x;
@@ -55,6 +94,11 @@ void main(){
         fragColor=vec4(light*vec3(.91,.88,.81)*(.94-.27*ink-.28*material.b),wear);return;
     }
     if(delta.y>=0.)discard;
+    ivec2 pixel=ivec2(gl_FragCoord.xy);
+    float z=ShaderPack>0.?texelFetch(Sampler3,pixel,0).r:1.;
+    bool resident=z<1.;
+    float nativeR=resident?nativeDistance(z,length(delta)):0.;
+    if(resident && (nativeR<.52*Weather.z || length(delta)>nativeR*1.01+.45))discard;
     bool city=Area.z>0.;
     vec2 q=mat2(.965,.262,-.262,.965)*p;
     float px=length(fwidth(p));
@@ -65,7 +109,9 @@ void main(){
     vec2 ripple=vec2(swell+.55*chop, .65*chop+.48*small+.32*swell);
     float sky=pow(1.-abs(ray.y),3.);
     vec3 color=material.rgb*light*(.89+.17*sky+.16*ripple.y);
-    if(city){
+    if(River>0. && city){
+        color=riverLight(ray,q,d,px,ripple,day,t);
+    }else if(city){
         // Long, low ripples in sheltered water, with a tighter broken glint towards the sun.
         float fold=noise(q*vec2(.38,1.85)+vec2(swell,t*.78))-.5;
         float fine=mix(fold,chop,smoothstep(.28,1.55,px));
@@ -88,6 +134,17 @@ void main(){
         night+=refl.y*lights*(.058+glitter*1.9+flicker*.135)*(.22+1.13*bands);
         color=mix(night,water,day);
     }
+    if(ShaderPack>0.){
+        // Keep the pack's own reflections in the foreground, then switch to
+        // the map surface before the last rendered chunk ends.
+        vec3 scene=texelFetch(Sampler4,pixel,0).rgb;
+        float veil=.43*smoothstep(120.,2000.,d)+.57*smoothstep(2700.,5400.,d);
+        if(resident)color=mix(scene,mix(color,Haze,veil),smoothstep(.52,.80,nativeR/Weather.z));
+        else color=mix(color,mix(Haze,scene,.18+.82*smoothstep(2400.,5200.,d)),veil);
+        fragColor=vec4(color,1.);
+        return;
+    }
     float fog=city?smoothstep(205.,3440.,d)*.46:smoothstep(Weather.z*.36,1800.,d);
+    if(River>0.)fog=.43*smoothstep(60.,1900.,d);
     fragColor=vec4(mix(color,Haze,fog),1.);
 }

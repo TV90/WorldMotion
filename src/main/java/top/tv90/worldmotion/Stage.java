@@ -84,6 +84,7 @@ final class Stage implements AutoCloseable {
                     block=level.getBrightness(LightLayer.BLOCK,probe);
                 }
                 Mesh.shader.safeGetUniform("LightUV").set((float)Math.max(block,a.mesh.minLight),(float)sky);
+                Mesh.shader.safeGetUniform("HorizonDepth").set(a.p.distant?1f:0f);
                 Mesh.shader.safeGetUniform("Flutter").set(a.mesh.flutter,(float)(a.t%4096));
                 a.pose(local.set(view),eye);
                 a.mesh.draw(local,projection);
@@ -92,7 +93,18 @@ final class Stage implements AutoCloseable {
             for(var screen:screens)screen.draw(event,view,projection);
             VertexBuffer.unbind();
             RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.depthMask(false);
-            fx.render(actors,scene.wind,eye,camera,projection,local,time,scene.atmosphere!=null && scene.atmosphere.terrain!=null);
+            if(ShaderPacks.active()){
+                // Pack composites may leave target 0 unblended even though the
+                // vanilla state cache still reports blending. Transparent smoke
+                // texels must not replace the resolved RGB in the final pass.
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_BLEND);
+                org.lwjgl.opengl.GL14.glBlendEquation(org.lwjgl.opengl.GL14.GL_FUNC_ADD);
+                org.lwjgl.opengl.GL14.glBlendFuncSeparate(org.lwjgl.opengl.GL11.GL_SRC_ALPHA,
+                    org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA,org.lwjgl.opengl.GL11.GL_ONE,
+                    org.lwjgl.opengl.GL11.GL_ZERO);
+            }
+            fx.render(actors,scene.wind,eye,camera,projection,local,time,scene.atmosphere!=null && scene.atmosphere.terrain!=null,
+                scene.atmosphere!=null && scene.atmosphere.seamless ? scene.atmosphere.mistFloor : -32768f);
         }finally{
             RenderSystem.setShaderTexture(2,savedLight);
             VertexBuffer.unbind();
