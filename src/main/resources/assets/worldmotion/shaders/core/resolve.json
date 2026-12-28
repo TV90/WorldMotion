@@ -1,0 +1,8 @@
+{
+ "vertex":"worldmotion:resolve","fragment":"worldmotion:resolve",
+ "attributes":["Position"],"samplers":[{"name":"DistantColor"},{"name":"DistantDepth"}],
+ "uniforms":[
+  {"name":"Projection","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+  {"name":"PackBias","type":"float","count":1,"values":[0]}
+ ]
+}

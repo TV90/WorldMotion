@@ -4,7 +4,7 @@
 
 [快速开始](#安装与第一次运行) · [配置参考](examples/) · [大模型辅助开发](#用大模型做二次开发) · [构建](#从源码构建)
 
-适用版本为 **WorldMotion 0.1.23 · Minecraft 1.20.1 · Forge 47.x · Java 17**。
+适用版本为 **WorldMotion 0.1.24 · Minecraft 1.20.1 · Forge 47.x · Java 17**。
 
 | 想实现的效果 | 使用的能力 |
 | --- | --- |
@@ -227,8 +227,14 @@ config/worldmotion/
 | `terrain` | `horizon/` 中预制的远景网格文件名。修改地形后需重新制作相应数据 |
 | `terrainOnly` | 抑制通常的日间大气处理。使用固定太阳方向时仍要考虑对应天空路径 |
 | `seamless`、`mistFloor` | 默认渲染路径可依据已编译区段衔接近远景，后者控制低处雾层边界 |
+| `highPrecision` | 可选。默认着色路径且启用 `seamless` 时，先用独立的线性深度缓冲绘制远景，再合成到世界，缓解远山表面闪烁。会多占用一组与窗口等大的颜色和深度缓冲 |
+| `fieldWaterY` | 可选。高于或等于此世界坐标 Y 的远景水面按梯田处理。近处保留真实水面，接近视距边缘时再渐显远景。默认值 32768，通常不会选中水面 |
 | `water`、`reflectionBounds` | 水色与反射采样范围 `[最小X, 最小Z, 正数边长]`。反射使用 1024 × 1024 高度近似 |
 | `pavement`、`streetMinY`、`streetMaxY` | 用方块 ID 数组和闭合高度区间筛选露天路面，最小值不能超过最大值。配合远景与固定太阳方向，在相机附近 89 × 89 区域处理 |
+
+**如何设置近远水面过渡**　先测量远景网格中的江面和最低梯田水面。例如江面为 64、梯田从 68 开始，可以将 `fieldWaterY` 设为 `64.5`。该筛选按高度生效，同高度的池塘也会被选中。两类水面高度重叠时不宜使用。以 32 区块有效视距为例，已加载区域内在 472 至 498 格间渐显，尚未加载的远处区块可先显示远景水面。使用默认着色路径测试，保留低处江面的原有反射。
+
+**制作远景数据**　先从地图导出地表高度、材质和水位。陡崖、屋面和洞口需要额外几何，单张高度图无法表达悬空的洞顶。相邻网格应共享边界点，洞内外分别检查可见面。编写导出器时，依照 [Horizon.java](src/main/java/top/tv90/worldmotion/Horizon.java) 的读取顺序、版本、坐标和顶点格式生成文件，先用一小片地形验证，再扩大范围。为了兼容已有配置，加载 `silk_road.gz` 或 `silk_road_local_140.gz` 时，默认着色路径下的 `seamless` 模式会自动启用高精度合成。
 
 远景结合画面深度和区块编译状态进行合成，无法随真实地形编辑自动更新，不依赖 Distant Horizons。启用可检测的 Iris/Oculus 光影包时会跳过阴影通道并调整合成阶段，保留外部天空和雾效。不同光影包的深度与颜色处理可能改变结果，调试时先关闭外部光影。
 
@@ -296,6 +302,6 @@ interval、游戏时间、声音和尾迹的现有语义，判断能否用现有
 
 ## 从源码构建
 
-工程使用 Java 17、Forge 47.4.13 和 Gradle 8.8。在仓库根目录使用自带的 Gradle Wrapper，Windows 运行 `.\gradlew.bat build`，Linux 或 macOS 使用 `./gradlew build`。首次构建需要联网解析依赖，输出位于 `build/libs/worldmotion-1.20.1-0.1.23.jar`。
+工程使用 Java 17、Forge 47.4.13 和 Gradle 8.8。在仓库根目录使用自带的 Gradle Wrapper，Windows 运行 `.\gradlew.bat build`，Linux 或 macOS 使用 `./gradlew build`。首次构建需要联网解析依赖，输出位于 `build/libs/worldmotion-1.20.1-0.1.24.jar`。
 
 模组元数据声明为 `All Rights Reserved`。分发自制场景前请确认每份资源的使用权限。

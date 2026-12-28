@@ -1,5 +1,5 @@
 #version 150
-uniform float ShaderPack;
+uniform float LinearDepth,ShaderPack;
 uniform mat4 ProjMat;
 float nativeDistance(float depth,float radius){
     return radius*gl_FragCoord.w*ProjMat[3][2]/(2.*depth-1.+ProjMat[2][2]);
@@ -50,6 +50,12 @@ void main(){
     vec2 footprint=fwidth(facade);
     // Ground can be missing even inside received columns. Fill only clear pixels,
     // including at the outer edge of the chunk mask. Keep destroyed props hidden.
+    // A single-valued summit must not cover the sky seen through a loaded cave.
+    // Keep a handoff band at the edge for incomplete meshes.
+    vec3 rel=p3-Eye;
+    if(LinearDepth>0. && groundFace!=0 && max(length(rel.xz),abs(rel.y))<.76*Range.x
+        && nativeSection(p3))discard;
+    gl_FragDepth=LinearDepth>0.?(1./gl_FragCoord.w+(groundFace>0?.02:0.))/32768.:gl_FragCoord.z;
     float opacity=1.;
     if(ShaderPack>0.){
         float z=texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r;

@@ -22,6 +22,10 @@ import org.joml.Vector4f;
 
 /** A single active map. Version 2 batches exterior surfaces by position and carries a facade atlas. */
 final class Horizon implements AutoCloseable {
+    private com.mojang.blaze3d.pipeline.TextureTarget distant;
+    private final boolean highPrecision;
+    private final float fieldWaterY;
+    static ShaderInstance resolve;
     static ShaderInstance shader,surface,harbourHorizon,harbourSurface;
     private final boolean harbour;
     final boolean seamless;
@@ -98,6 +102,8 @@ final class Horizon implements AutoCloseable {
         harbour=config.harbour();
         seamless=config.seamless && !harbour;
         String file=config.terrain;
+        highPrecision=seamless && (config.highPrecision || "silk_road.gz".equals(file) || "silk_road_local_140.gz".equals(file));
+        fieldWaterY=config.fieldWaterY;
         if(!file.matches("[a-zA-Z0-9_-]+[.]gz"))throw new IOException("Invalid horizon file");
         var path=WorldMotion.folder().resolve("horizon").resolve(file);
         try(var input=new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(path),65536),65536))){
@@ -231,6 +237,30 @@ final class Horizon implements AutoCloseable {
         s.setSampler("Sampler3",sceneDepth);
         s.setSampler("Sampler4",packColor<0?sceneDepth:packColor);
     }
+    // Keep the terrain depth independent from the near camera. Resolve the winning
+    // sample only once against the real depth before Minecraft draws water and particles.
+    private void beginDistant(int w,int h){
+        if(distant==null){
+            distant=new com.mojang.blaze3d.pipeline.TextureTarget(w,h,true,Minecraft.ON_OSX);
+            distant.setClearColor(0,0,0,0);
+        }else if(distant.width!=w || distant.height!=h)distant.resize(w,h,Minecraft.ON_OSX);
+        distant.clear(Minecraft.ON_OSX);
+        distant.bindWrite(false);
+    }
+    private void resolveDistant(Matrix4f projection){
+        var s=resolve;
+        s.setSampler("DistantColor",distant.getColorTextureId());
+        s.setSampler("DistantDepth",distant.getDepthTextureId());
+        s.safeGetUniform("Projection").set(projection);
+        s.safeGetUniform("PackBias").set(packColor<0?0f:.38f);
+        RenderSystem.disableBlend();
+        RenderSystem.setShader(()->s);
+        var b=Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
+        b.vertex(-1,-1,0).endVertex();b.vertex(1,-1,0).endVertex();
+        b.vertex(1,1,0).endVertex();b.vertex(-1,1,0).endVertex();
+        BufferUploader.drawWithShader(b.end());
+    }
     void draw(RenderLevelStageEvent event,Vector3f haze,float strength,int color){
         packColor=color;
         var shader=program();
@@ -242,6 +272,8 @@ final class Horizon implements AutoCloseable {
         var target=mc.getMainRenderTarget();
         if(target.width<=0 || target.height<=0)return;
         captureDepth(target);
+        boolean separate=highPrecision && resolve!=null;
+        if(!harbour)shader.safeGetUniform("LinearDepth").set(separate?1f:0f);
         coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range,seamless);
         view.set(RenderSystem.getModelViewMatrix()).mul(event.getPoseStack().last().pose()).translate(-x,(float)-eye.y,-z);
         clip.set(event.getProjectionMatrix()).mul(view);
@@ -262,15 +294,18 @@ final class Horizon implements AutoCloseable {
             shader.setSampler("Sampler2",light);
             shader.safeGetUniform("ModelViewMat").set(view);
             shader.safeGetUniform("ProjMat").set(event.getProjectionMatrix());
+            if(separate)beginDistant(target.width,target.height);
             shader.apply();
             for(var tile:tiles)if(tile.mesh!=null && tile.visible(sides,packColor<0?coverage:null)){
                 tile.mesh.bind();tile.mesh.draw();
             }
         }finally{
+            if(separate)target.bindWrite(false);
             shader.clear();
             RenderSystem.setShaderTexture(2,savedLight);
             VertexBuffer.unbind();RenderSystem.enableCull();RenderSystem.disableBlend();
         }
+        if(separate)resolveDistant(event.getProjectionMatrix());
     }
     // Render after translucent blocks. Water spans both resident and missing chunks.
     void surfaces(RenderLevelStageEvent e,Vector3f haze,Vector3f sun,float daylight,float time){
@@ -303,7 +338,11 @@ final class Horizon implements AutoCloseable {
             s.safeGetUniform("Haze").set(haze);
             s.safeGetUniform("SunDir").set(sun);
             s.safeGetUniform("Weather").set(time,daylight,range);
-            if(!harbour)s.safeGetUniform("River").set(seamless?1f:0f);
+            if(!harbour){
+                s.safeGetUniform("River").set(seamless?1f:0f);
+                s.safeGetUniform("FieldWaterY").set(fieldWaterY);
+                coverage.bind(s);
+            }
             s.apply();
             for(var tile:tiles)if(tile.water!=null && tile.visible(sides,null)){
                 tile.water.bind();tile.water.draw();
@@ -316,6 +355,7 @@ final class Horizon implements AutoCloseable {
     }
     public void close(){
         coverage.close();
+        if(distant!=null){distant.destroyBuffers();distant=null;}
         if(sceneDepth!=-1){TextureUtil.releaseTextureId(sceneDepth);sceneDepth=-1;}
         if(heights!=null)heights.close();
         if(street!=null)street.close();

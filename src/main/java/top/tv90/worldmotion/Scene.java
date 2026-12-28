@@ -20,7 +20,8 @@ final class Scene {
         String shaderProfile="default";
         boolean harbour(){return "harbour".equals(shaderProfile);}
         float shade;
-        boolean terrainOnly, seamless;
+        boolean terrainOnly, seamless, highPrecision;
+        float fieldWaterY=32768f;
         float mistFloor=-32768f;
         float[] sunDirection, reflectionBounds;
         String water;

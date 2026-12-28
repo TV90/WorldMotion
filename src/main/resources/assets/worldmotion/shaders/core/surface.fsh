@@ -6,7 +6,9 @@ float nativeDistance(float depth,float radius){
 }
 uniform sampler2D Sampler3,Sampler4;
 uniform vec3 Weather,Eye,Area,Water,Haze,SunDir;
-uniform sampler2D Sampler0;
+uniform sampler2D Sampler0,Sampler1;
+uniform float FieldWaterY;
+uniform vec2 ChunkOrigin;
 uniform float River;
 in vec3 world,light;
 in vec4 material;
@@ -94,6 +96,21 @@ void main(){
         fragColor=vec4(light*vec3(.91,.88,.81)*(.94-.27*ink-.28*material.b),wear);return;
     }
     if(delta.y>=0.)discard;
+    // Terraced paddies use native water until the last two chunks. They are
+    // separated by elevation from the continuous river in these two scenes.
+    float fieldFade=1.;
+    if(world.y>=FieldWaterY){
+        float reach=max(d,abs(delta.y));
+        // A missing chunk during flight must not cut out a whole field.
+        float nearLimit=min(32.,Weather.z*.45);
+        if(reach<nearLimit)discard;
+        ivec2 tile=ivec2(floor(p/16.)-ChunkOrigin);
+        int side=textureSize(Sampler1,0).x;
+        if(all(greaterThanEqual(tile,ivec2(0))) && all(lessThan(tile,ivec2(side))) &&
+           texelFetch(Sampler1,tile,0).r>.5)
+            fieldFade=smoothstep(max(nearLimit,Weather.z-40.),max(nearLimit+4.,Weather.z-14.),reach);
+        if(fieldFade<=0.)discard;
+    }
     ivec2 pixel=ivec2(gl_FragCoord.xy);
     float z=ShaderPack>0.?texelFetch(Sampler3,pixel,0).r:1.;
     bool resident=z<1.;
@@ -141,10 +158,10 @@ void main(){
         float veil=.43*smoothstep(120.,2000.,d)+.57*smoothstep(2700.,5400.,d);
         if(resident)color=mix(scene,mix(color,Haze,veil),smoothstep(.52,.80,nativeR/Weather.z));
         else color=mix(color,mix(Haze,scene,.18+.82*smoothstep(2400.,5200.,d)),veil);
-        fragColor=vec4(color,1.);
+        fragColor=vec4(color,fieldFade);
         return;
     }
     float fog=city?smoothstep(205.,3440.,d)*.46:smoothstep(Weather.z*.36,1800.,d);
     if(River>0.)fog=.43*smoothstep(60.,1900.,d);
-    fragColor=vec4(mix(color,Haze,fog),1.);
+    fragColor=vec4(mix(color,Haze,fog),fieldFade);
 }

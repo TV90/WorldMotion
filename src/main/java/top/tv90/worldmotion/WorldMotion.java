@@ -52,6 +52,9 @@ public final class WorldMotion {
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"horizon"),
                 com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.shader=shader);
             event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"resolve"),
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION),shader->Horizon.resolve=shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"surface"),
                 com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR),shader->Horizon.surface=shader);
             // Register once. Each stage selects its own programs without reloading client resources.

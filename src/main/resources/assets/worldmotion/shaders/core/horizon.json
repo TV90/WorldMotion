@@ -3,6 +3,7 @@
  "vertex":"worldmotion:horizon","fragment":"worldmotion:horizon",
  "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler1"},{"name":"Sampler2"},{"name":"Sampler3"},{"name":"Sampler4"}],
  "uniforms":[
+  {"name":"LinearDepth","type":"float","count":1,"values":[0]},
   {"name":"ShaderPack","type":"float","count":1,"values":[0]},
   {"name":"Transition","type":"float","count":3,"values":[0,0,0]},
   {"name":"ChunkOrigin","type":"float","count":2,"values":[0,0]},
