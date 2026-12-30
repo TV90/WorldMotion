@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-31",
+  "build": "strike-1231",
+  "previousClientLabel": "as-20261231-025905",
+  "note": "两端独立构建。以同端发布包的 SHA-256 校验基线。禁止跨端覆盖。这里记录二进制差异，源码分支不能单独还原旧包。",
+  "client": {
+    "file": "worldmotion-1.20.1-0.1.26.jar",
+    "previousSha256": "98c505a5e76f7b6bef8201d07ce8843110a134cc69b46a9131684f1ba967a215",
+    "sha256": "c6940db57d83b578e9131c41c06398d183d590eea669c5c830a6547c1e8f3dbb",
+    "changedEntries": [
+      "top/tv90/worldmotion/OpticalTerrain$Entry.class",
+      "top/tv90/worldmotion/OpticalTerrain.class",
+      "top/tv90/worldmotion/TerrainSource$Atmosphere.class",
+      "top/tv90/worldmotion/TerrainSource$SceneKey.class",
+      "top/tv90/worldmotion/TerrainSource.class"
+    ]
+  },
+  "server": {
+    "file": "worldmotion-optical-server-0.1.26.jar",
+    "previousSha256": null,
+    "sha256": "8b509aa908981a576cf40e71bc8288e6f31aed1de6fbc7afc48bc80a0b7b2092",
+    "changedEntries": [
+      "META-INF/MANIFEST.MF",
+      "META-INF/mods.toml",
+      "top/tv90/worldmotion/OpticalTerrain$Entry.class",
+      "top/tv90/worldmotion/OpticalTerrain.class",
+      "top/tv90/worldmotion/TerrainRay$Index.class",
+      "top/tv90/worldmotion/TerrainRay$Missing.class",
+      "top/tv90/worldmotion/TerrainRay.class",
+      "top/tv90/worldmotion/TerrainSource$Atmosphere.class",
+      "top/tv90/worldmotion/TerrainSource$SceneKey.class",
+      "top/tv90/worldmotion/TerrainSource.class",
+      "top/tv90/worldmotion/WorldMotion.class"
+    ],
+    "terrainMaps": 19,
+    "terrainArchiveSha256": "38fbc7ab59932c7a054675be15dfc96eba5766078aa4667787dac2975f2c3d3b"
+  }
+}
