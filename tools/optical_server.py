@@ -31,6 +31,7 @@ if args.output.resolve() == args.release.resolve():
     p.error("Choose a separate output JAR")
 with ZipFile(args.release) as source:
     selected = {root + c + ".class": source.read(root + c + ".class") for c in classes}
+    pack = source.read("pack.mcmeta")
     metadata = source.read("META-INF/mods.toml").decode().split("[[dependencies.worldmotion]]")[0]
     metadata = metadata.split("description=")[0].rstrip() + '\ndescription="Server optical terrain queries for missing chunks."\n'
     metadata += """
@@ -54,5 +55,6 @@ for k, data in selected.items():
 with ZipFile(args.output, "w") as jar:
     jar.writestr(ZipInfo("META-INF/MANIFEST.MF"), b"Manifest-Version: 1.0\r\n\r\n")
     jar.writestr(ZipInfo("META-INF/mods.toml"), metadata)
+    jar.writestr(ZipInfo("pack.mcmeta"), pack)
     for name, data in selected.items():
         jar.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)

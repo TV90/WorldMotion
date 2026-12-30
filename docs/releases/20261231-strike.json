@@ -18,10 +18,11 @@
   "server": {
     "file": "worldmotion-optical-server-0.1.26.jar",
     "previousSha256": null,
-    "sha256": "8b509aa908981a576cf40e71bc8288e6f31aed1de6fbc7afc48bc80a0b7b2092",
+    "sha256": "a5f82ec8a09ef9f34b0ddb3b89fc4a1a710d19bd5d37df3ca97bc397feeb9ec3",
     "changedEntries": [
       "META-INF/MANIFEST.MF",
       "META-INF/mods.toml",
+      "pack.mcmeta",
       "top/tv90/worldmotion/OpticalTerrain$Entry.class",
       "top/tv90/worldmotion/OpticalTerrain.class",
       "top/tv90/worldmotion/TerrainRay$Index.class",
