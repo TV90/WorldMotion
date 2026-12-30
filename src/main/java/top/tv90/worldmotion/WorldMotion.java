@@ -198,6 +198,10 @@ public final class WorldMotion {
         public static net.minecraft.world.phys.Vec3 terrainHit(net.minecraft.world.phys.Vec3 from,net.minecraft.world.phys.Vec3 to){
             return hasTerrain()?stage.sky.terrain.raycast(level,from,to):null;
         }
+        /** First air block above the solid LOD at this column, only for missing client chunks. */
+        public static Integer terrainSurfaceY(int x,int z){
+            return hasTerrain()?stage.sky.terrain.surfaceY(level,x,z):null;
+        }
         @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
         public static void draw(RenderLevelStageEvent event){
             if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY){

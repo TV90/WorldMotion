@@ -34,6 +34,7 @@ final class Horizon implements AutoCloseable {
     private final Matrix4f view=new Matrix4f(),clip=new Matrix4f();
     private final Vector4f[] sides={new Vector4f(),new Vector4f(),new Vector4f(),new Vector4f()};
     private final ArrayList<Tile> tiles=new ArrayList<>();
+    private TerrainRay.Index terrain;
     private DynamicTexture atlas,heights;
     final ChunkCoverage coverage=new ChunkCoverage();
     private final Vector3f area=new Vector3f(),waterColor=new Vector3f();
@@ -47,7 +48,6 @@ final class Horizon implements AutoCloseable {
     private static final class Tile {
         final Vector3f min=new Vector3f(32767),max=new Vector3f(-32768);
         VertexBuffer mesh,water;
-        short[] solids,boxes;
         boolean hasGround;
         boolean visible(Vector4f[] planes,ChunkCoverage coverage){
             if(!hasGround && coverage!=null && coverage.full(min.x,min.z,max.x,max.z))return false;
@@ -126,6 +126,7 @@ final class Horizon implements AutoCloseable {
             }
             var solid=new BufferBuilder(16384);
             var water=new BufferBuilder(16384);
+            short[][] surfaces=new short[batches][];
             byte[] bytes=new byte[0];
             for(int t=0;t<batches;t++){
                 int count=header==-2?input.readInt():header;
@@ -137,7 +138,7 @@ final class Horizon implements AutoCloseable {
                 Tile tile=new Tile();
                 int opaque=0;
                 for(int i=24;i<count*28;i+=28)if(bytes[i]!=4)opaque++;
-                tile.solids=new short[opaque*12];
+                short[] vertices=surfaces[t]=new short[opaque*12];
                 int pos=0;
                 solid.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
                 water.begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR);
@@ -151,14 +152,13 @@ final class Horizon implements AutoCloseable {
                         int offset=28*i+6*j;
                         short x=buf.getShort(offset),y=buf.getShort(offset+2),z=buf.getShort(offset+4);
                         if(kind!=4){
-                            tile.solids[pos++]=x;tile.solids[pos++]=y;tile.solids[pos++]=z;
+                            vertices[pos++]=x;vertices[pos++]=y;vertices[pos++]=z;
                         }
                         tile.min.x=Math.min(tile.min.x,x);tile.min.y=Math.min(tile.min.y,y);tile.min.z=Math.min(tile.min.z,z);
                         tile.max.x=Math.max(tile.max.x,x);tile.max.y=Math.max(tile.max.y,y);tile.max.z=Math.max(tile.max.z,z);
                         b.vertex(x,y,z).color(c>>16&255,c>>8&255,c&255,kind).endVertex();
                     }
                 }
-                tile.boxes=TerrainRay.bounds(tile.solids);
                 tiles.add(tile);
                 tile.mesh=upload(solid);
                 tile.water=upload(water);
@@ -166,19 +166,20 @@ final class Horizon implements AutoCloseable {
             }
             if(heights!=null){heights.upload();heights.setFilter(true,false);}
             if(input.read()!=-1)throw new IOException("Trailing skyline data");
+            terrain=new TerrainRay.Index(surfaces);
         }catch(IOException|RuntimeException e){close();throw e;}
         finally{VertexBuffer.unbind();}
     }
     net.minecraft.world.phys.Vec3 raycast(net.minecraft.client.multiplayer.ClientLevel level,
                                         net.minecraft.world.phys.Vec3 start,net.minecraft.world.phys.Vec3 end){
         var cache=level.getChunkSource();
-        var ray=new TerrainRay(start.x,start.y,start.z,end.x,end.y,end.z,
+        double hit=terrain.hit(start.x,start.y,start.z,end.x,end.y,end.z,
             (x,z)->cache.getChunk(x,z,net.minecraft.world.level.chunk.ChunkStatus.FULL,false)==null);
-        for(var tile:tiles){
-            if(tile.solids.length>0 && ray.intersects(tile.min.x,tile.min.y,tile.min.z,tile.max.x,tile.max.y,tile.max.z))
-                ray.trace(tile.solids,tile.boxes);
-        }
-        return ray.fraction<=1?start.lerp(end,ray.fraction):null;
+        return hit<=1?start.lerp(end,hit):null;
+    }
+    Integer surfaceY(net.minecraft.client.multiplayer.ClientLevel level,int x,int z){
+        var cache=level.getChunkSource();
+        return terrain.surfaceY(x,z,(cx,cz)->cache.getChunk(cx,cz,net.minecraft.world.level.chunk.ChunkStatus.FULL,false)==null);
     }
     // Copy compatible depth textures without converting Forge's packed stencil
     // attachment to D24. Other formats keep the framebuffer fallback.
@@ -375,6 +376,7 @@ final class Horizon implements AutoCloseable {
         }
     }
     public void close(){
+        terrain=null;
         coverage.close();
         if(distant!=null){distant.destroyBuffers();distant=null;}
         if(sceneDepth!=-1){TextureUtil.releaseTextureId(sceneDepth);sceneDepth=-1;}
