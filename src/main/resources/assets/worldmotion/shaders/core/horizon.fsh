@@ -18,7 +18,7 @@ uniform vec3 Transition,Eye;
 bool nativeSection(vec3 pos){
     vec3 section=floor((pos+.002*sign(pos-Eye))/16.);
     vec3 gap=max(abs(section*16.+8.-Eye)-8.,0.);
-    if(max(length(gap.xz),gap.y)>=Range.x)return false;
+    if(dot(gap.xz,gap.xz)>=Range.x*Range.x || gap.y>=Range.x)return false;
     int index=int(section.y-Transition.z);
     ivec2 p=ivec2(section.xz-ChunkOrigin);
     int side=textureSize(Sampler1,0).x;
@@ -28,11 +28,6 @@ bool nativeSection(vec3 pos){
     if(p.y>=textureSize(Sampler1,0).y)return false;
     int flags=int(texelFetch(Sampler1,p,0)[(index/8)%4]*255.+.5);
     return (flags & (1<<(index%8)))!=0;
-}
-bool nativeChunk(vec2 xz){
-    ivec2 p=ivec2(floor(xz/16.)-ChunkOrigin);
-    return all(greaterThanEqual(p,ivec2(0))) && all(lessThan(p,textureSize(Sampler1,0))) &&
-           texelFetch(Sampler1,p,0).r>.5;
 }
 uniform vec3 Haze;
 uniform float Extent;
@@ -53,7 +48,7 @@ void main(){
     // A single-valued summit must not cover the sky seen through a loaded cave.
     // Keep a handoff band at the edge for incomplete meshes.
     vec3 rel=p3-Eye;
-    if(LinearDepth>0. && groundFace!=0 && max(length(rel.xz),abs(rel.y))<.76*Range.x
+    if(Transition.y>0. && LinearDepth>0. && groundFace!=0 && max(length(rel.xz),abs(rel.y))<.76*Range.x
         && nativeSection(p3))discard;
     gl_FragDepth=LinearDepth>0.?(1./gl_FragCoord.w+(groundFace>0?.02:0.))/32768.:gl_FragCoord.z;
     float opacity=1.;
@@ -66,13 +61,9 @@ void main(){
             // far clip. Cross-fade the last few chunks, respecting occluders.
             if(nativeR<.52*Range.x || radius>nativeR*1.06+5.)discard;
             opacity=smoothstep(.52,.80,nativeR/Range.x);
-        }else if(groundFace==0 && radius<.52*Range.x && nativeChunk(worldXZ))discard;
+        }else if(groundFace==0 && radius<.52*Range.x && nativeSection(p3))discard;
     }else if(groundFace==0){
-        // A cached column may be outside the renderer's range or have only some vertical meshes ready.
-        ivec2 maskSize=textureSize(Sampler1,0);
-        if(maskSize.y>maskSize.x){
-            if(nativeSection(p3))discard;
-        }else if(nativeChunk(worldXZ))discard;
+        if(nativeSection(p3))discard;
     }else if(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r<1.)discard;
     vec3 rgb=tint.rgb;
     if(Transition.y>0. && (materialId==5 || materialId==0)){

@@ -29,7 +29,6 @@ final class Horizon implements AutoCloseable {
     static ShaderInstance shader,surface,harbourHorizon,harbourSurface;
     private final boolean harbour;
     final boolean seamless;
-    private final boolean sectionCoverage;
     static final float FOG_START=48f,FOG_END=1840f;
     ShaderInstance program(){return harbour?harbourHorizon:shader;}
     private final Matrix4f view=new Matrix4f(),clip=new Matrix4f();
@@ -104,8 +103,6 @@ final class Horizon implements AutoCloseable {
         harbour=config.harbour();
         seamless=config.seamless && !harbour;
         String file=config.terrain;
-        // Shanghai uses the city water and fog profile, but hands buildings over per mesh section.
-        sectionCoverage=seamless || "pudong_140.gz".equals(file);
         highPrecision=seamless && (config.highPrecision || "silk_road.gz".equals(file) || "silk_road_local_140.gz".equals(file));
         fieldWaterY=config.fieldWaterY;
         if(!file.matches("[a-zA-Z0-9_-]+[.]gz"))throw new IOException("Invalid horizon file");
@@ -298,7 +295,8 @@ final class Horizon implements AutoCloseable {
         captureDepth(target);
         boolean separate=(shareDepth || highPrecision) && resolve!=null;
         shader.safeGetUniform("LinearDepth").set(separate?1f:0f);
-        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range,sectionCoverage);
+        // Mesh readiness is independent of each map's water and fog settings.
+        coverage.prepare(mc.level,(int)Math.floor(eye.x)>>4,(int)Math.floor(eye.z)>>4,(int)range,true);
         view.set(RenderSystem.getModelViewMatrix()).mul(event.getPoseStack().last().pose()).translate(-x,(float)-eye.y,-z);
         clip.set(event.getProjectionMatrix()).mul(view);
         for(int i=0;i<4;i++)clip.frustumPlane(i,sides[i]);
@@ -306,7 +304,7 @@ final class Horizon implements AutoCloseable {
         shader.safeGetUniform("Eye").set(x,(float)eye.y,z);
         shader.safeGetUniform("Range").set(range,strength);
         shader.safeGetUniform("Extent").set(area.z);
-        if(!harbour)shader.safeGetUniform("Transition").set(FOG_START,seamless?FOG_END:0f,(float)mc.level.getMinSection());
+        shader.safeGetUniform("Transition").set(FOG_START,seamless?FOG_END:0f,(float)mc.level.getMinSection());
         RenderSystem.enableDepthTest();RenderSystem.depthMask(true);RenderSystem.disableCull();
         int savedLight=RenderSystem.getShaderTexture(2);
         try{

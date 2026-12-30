@@ -1,12 +1,16 @@
-Shanghai / pudong_140.gz only. Apply to the city baker's generated Shell.java
-after the deck and lift overrides, before compiling with Columns.java.
-Run Shell siege_of_shanghai 3 3 4. Four empty coarse cells (12 blocks)
+Apply to the city baker's generated Shell.java after map-specific overrides
+and before compiling with Columns.java. Only city meshes using synthetic
+floor fill are affected. Keep the original palette and sampling per scene.
+Four empty coarse cells (12 blocks)
 past synthetic floor fill distinguish exposed walls from narrow internal gaps.
 
-Regression rays on the original liftfix map:
+Regression rays on Pudong (liftfix, 3 3 4) and original Shanghai (3 3 3):
 * X=79.5, Y=306.5 along Z must intersect Z=597 and Z=600.
 * Z=-137.5, Y=257.5 along X must hit the facade at X=114.
-* The resulting 165 batches contain 2468242 quads and 56552 patterns.
+* Pudong has 165 batches, 2468242 quads and 56552 patterns.
+* Original Shanghai has 121 batches, 2294397 quads and 49317 patterns.
+* Dawnbreaker has 400 batches, 2225552 quads and 48168 patterns.
+  Check for the X=-7 facade along Y=80.5, Z=-84.5.
 * No changes to water, ground, foliage or the source world.
 
 --- a/Shell.java

@@ -15,18 +15,29 @@ in vec3 sky;
 flat in float faceLight;
 uniform sampler2D Sampler0,Sampler1,Sampler3;
 uniform vec2 ChunkOrigin;
-bool nativeChunk(vec2 xz){
-    ivec2 p=ivec2(floor(xz/16.)-ChunkOrigin);
-    return all(greaterThanEqual(p,ivec2(0))) && all(lessThan(p,textureSize(Sampler1,0))) &&
-           texelFetch(Sampler1,p,0).r>.5;
-}
 uniform vec3 Haze;
 uniform vec3 Eye;
 uniform vec2 Range;
+uniform vec3 Transition;
+bool nativeSection(vec3 pos){
+    vec3 section=floor((pos+.002*sign(pos-Eye))/16.);
+    vec3 gap=max(abs(section*16.+8.-Eye)-8.,0.);
+    if(dot(gap.xz,gap.xz)>=Range.x*Range.x || gap.y>=Range.x)return false;
+    int index=int(section.y-Transition.z);
+    ivec2 p=ivec2(section.xz-ChunkOrigin);
+    int side=textureSize(Sampler1,0).x;
+    if(index<0 || any(lessThan(p,ivec2(0))) || any(greaterThanEqual(p,ivec2(side))))return false;
+    if(texelFetch(Sampler1,p,0).r<.5)return false;
+    p.y+=side*(1+index/32);
+    if(p.y>=textureSize(Sampler1,0).y)return false;
+    int flags=int(texelFetch(Sampler1,p,0)[(index/8)%4]*255.+.5);
+    return (flags & (1<<(index%8)))!=0;
+}
 flat in int materialKind;
 uniform float Extent;
 out vec4 fragColor;
 void main(){
+    vec3 p3=vec3(worldXZ.x,facade.y,worldXZ.y);
     gl_FragDepth=LinearDepth>0.?(1./gl_FragCoord.w+(groundFace>0?.02:0.))/32768.:gl_FragCoord.z;
     vec2 footprint=fwidth(facade);
     // Ground can be missing even inside received columns. Fill only clear pixels,
@@ -34,16 +45,16 @@ void main(){
     float opacity=1.;
     if(ShaderPack>0.){
         float z=texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r;
-        float radius=length(vec3(worldXZ.x,facade.y,worldXZ.y)-Eye);
+        float radius=length(p3-Eye);
         if(z<1.){
             float nativeR=nativeDistance(z,radius);
             // Packs can fade solids completely into their sky at the vanilla
             // far clip. Cross-fade the last few chunks, respecting occluders.
             if(nativeR<.52*Range.x || radius>nativeR*1.06+5.)discard;
             opacity=smoothstep(.52,.80,nativeR/Range.x);
-        }else if(groundFace==0 && radius<.52*Range.x && nativeChunk(worldXZ))discard;
+        }else if(groundFace==0 && radius<.52*Range.x && nativeSection(p3))discard;
     }else if(groundFace==0){
-        if(nativeChunk(worldXZ))discard;
+        if(nativeSection(p3))discard;
     }else if(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r<1.)discard;
     vec3 rgb=tint.rgb;
     if(origin.x>=0){
