@@ -1,0 +1,38 @@
+Shanghai / pudong_140.gz only. Apply to the city baker's generated Shell.java
+after the deck and lift overrides, before compiling with Columns.java.
+Run Shell siege_of_shanghai 3 3 4. Four empty coarse cells (12 blocks)
+past synthetic floor fill distinguish exposed walls from narrow internal gaps.
+
+Regression rays on the original liftfix map:
+* X=79.5, Y=306.5 along Z must intersect Z=597 and Z=600.
+* Z=-137.5, Y=257.5 along X must hit the facade at X=114.
+* The resulting 165 batches contain 2468242 quads and 56552 patterns.
+* No changes to water, ground, foliage or the source world.
+
+--- a/Shell.java
++++ b/Shell.java
+@@ -114,6 +114,14 @@
+         }
+         int[] faces=new int[32768];
+         int[] steps={1,32,1024};
++        // Never treat a synthetic floor gap in front of an exterior wall as real geometry.
++        // Search horizontally through the filler. Only expose the actual wall if
++        // there is clear air beyond the gap, leaving interior walls compressed.
++        boolean exterior(int x,int z,int y,int dx,int dz){
++            while(get(x,z,y)==255){x+=dx;z+=dz;}
++            for(int i=0;i<4;i++)if(get(x+dx*i,z+dz*i,y)!=0)return false;
++            return true;
++        }
+         void build(){
+             closeFloors();
+             for(int idx=0;idx<a.length;idx++){
+@@ -126,7 +134,8 @@
+                     for(int i=0;i<32768;i++){
+                         int b=brick[i]&255;if(b==0||b==255)continue;
+                         int x=bx+(i&31),z=bz+((i>>5)&31),y=by+(i>>10);
+-                        if(get(x+dx,z+dz,y+dy)!=0)continue;
++                        int adjacent=get(x+dx,z+dz,y+dy);
++                        if(adjacent!=0 && !(adjacent==255 && dy==0 && exterior(x+dx,z+dz,y,dx,dz)))continue;
+                         int ix=Math.min(n-1,x*sx+sx/2), iz=Math.min(n-1,z*sx+sx/2);
+                         int g=ground[iz*n+ix], yy=y*sy-64;
+                         if(dy==-1 && yy<=g+1)continue;

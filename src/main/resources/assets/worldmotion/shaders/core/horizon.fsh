@@ -68,8 +68,10 @@ void main(){
             opacity=smoothstep(.52,.80,nativeR/Range.x);
         }else if(groundFace==0 && radius<.52*Range.x && nativeChunk(worldXZ))discard;
     }else if(groundFace==0){
-        if(Transition.y>0.){
-            if(nativeSection(vec3(worldXZ.x,facade.y,worldXZ.y)))discard;
+        // A cached column may be outside the renderer's range or have only some vertical meshes ready.
+        ivec2 maskSize=textureSize(Sampler1,0);
+        if(maskSize.y>maskSize.x){
+            if(nativeSection(p3))discard;
         }else if(nativeChunk(worldXZ))discard;
     }else if(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r<1.)discard;
     vec3 rgb=tint.rgb;
