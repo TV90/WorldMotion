@@ -4,7 +4,7 @@
 
 [快速开始](#安装与第一次运行) · [配置参考](examples/) · [大模型辅助开发](#用大模型做二次开发) · [构建](#从源码构建)
 
-适用版本为 **WorldMotion 0.1.24 · Minecraft 1.20.1 · Forge 47.x · Java 17**。
+适用版本为 **WorldMotion 0.1.26 · Minecraft 1.20.1 · Forge 47.x · Java 17**。
 
 | 想实现的效果 | 使用的能力 |
 | --- | --- |
@@ -128,6 +128,8 @@ config/worldmotion/
 模型以静态初始姿态烘焙和复用，支持立方体和 `poly_mesh` 三角形。需要底座静止、转子转动时，将运动部分拆成独立模型或用 `hide` 分层，再对齐实例原点。多级贴图可利用三线性过滤，设备支持时可使用最高 8 倍各向异性过滤。
 
 ### 区块与距离
+
+启用 BFMC 区块热缓存时，WorldMotion 按区块列接收槽位变化，再根据实际可见网格交接远景。Embeddium 更新或删除网格时只标记对应列，未装 Embeddium 时保留轮询校验。
 
 `anchorToChunk` 默认为 `true`，用于让近景跟随已加载区块及客户端有效视距，边缘预留一圈区块。支撑点还要考虑对应区段是否已编译。跨区飞行可设置 `anchorToChunk: false` 并省略固定支撑点。`distant: true` 适合视距外仍需显示的地标，绕过一般锚点限制，远端替代显示仍受支撑状态、绑定和面板条件约束。不要用它掩盖近处的错误坐标。
 
@@ -304,6 +306,6 @@ interval、游戏时间、声音和尾迹的现有语义，判断能否用现有
 
 ## 从源码构建
 
-工程使用 Java 17、Forge 47.4.13 和 Gradle 8.8。在仓库根目录使用自带的 Gradle Wrapper，Windows 运行 `.\gradlew.bat build`，Linux 或 macOS 使用 `./gradlew build`。首次构建需要联网解析依赖，输出位于 `build/libs/worldmotion-1.20.1-0.1.24.jar`。
+工程使用 Java 17、Forge 47.4.13 和 Gradle 8.8。在仓库根目录使用自带的 Gradle Wrapper，Windows 运行 `.\gradlew.bat build`，Linux 或 macOS 使用 `./gradlew build`。首次构建需要联网解析依赖，输出位于 `build/libs/worldmotion-1.20.1-0.1.26.jar`。
 
 模组元数据声明为 `All Rights Reserved`。分发自制场景前请确认每份资源的使用权限。

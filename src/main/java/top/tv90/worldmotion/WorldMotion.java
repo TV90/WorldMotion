@@ -150,7 +150,13 @@ public final class WorldMotion {
         }
         public static void changed(net.minecraft.client.multiplayer.ClientLevel source,
                 net.minecraft.core.BlockPos pos,net.minecraft.world.level.block.state.BlockState after){
-            if(source==level && stage!=null)stage.index.changed(pos,after);
+            if(source==level && stage!=null){
+                stage.index.changed(pos,after);
+                if(stage.sky!=null)stage.sky.section(pos.getX()>>4,pos.getZ()>>4,false);
+            }
+        }
+        public static void meshChanged(int x,int z){
+            if(stage!=null && stage.sky!=null)stage.sky.section(x,z,true);
         }
         @SubscribeEvent public static void loaded(net.minecraftforge.event.level.ChunkEvent.Load event){
             if(stage!=null && event.getLevel()==level && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk){

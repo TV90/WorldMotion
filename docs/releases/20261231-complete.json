@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-31",
+  "build": "complete-1231",
+  "previousClientLabel": "as-20261231-041226",
+  "base": "604cff586175d729112e7e9a23ab5f0d90ffafbc",
+  "note": "本次同步已在客户端运行的源码优化。客户端沿用 0.1.26，服务端继续使用光学射线专用包及独立数据。",
+  "client": {
+    "file": "worldmotion-1.20.1-0.1.26.jar",
+    "sha256": "c6940db57d83b578e9131c41c06398d183d590eea669c5c830a6547c1e8f3dbb",
+    "previousFile": "worldmotion-1.20.1-0.1.26.jar",
+    "previousSha256": "c6940db57d83b578e9131c41c06398d183d590eea669c5c830a6547c1e8f3dbb"
+  },
+  "server": {
+    "file": "worldmotion-optical-server-0.1.26.jar",
+    "sha256": "a5f82ec8a09ef9f34b0ddb3b89fc4a1a710d19bd5d37df3ca97bc397feeb9ec3",
+    "previousFile": "worldmotion-optical-server-0.1.26.jar",
+    "previousSha256": "a5f82ec8a09ef9f34b0ddb3b89fc4a1a710d19bd5d37df3ca97bc397feeb9ec3"
+  }
+}

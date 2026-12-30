@@ -59,6 +59,9 @@ final class Overcast {
     private void color(String uniform,int c){
         skyShader().safeGetUniform(uniform).set((c>>16)/255f,(c>>8&255)/255f,(c&255)/255f);
     }
+    void section(int x,int z,boolean mesh){
+        if(terrain!=null)terrain.coverage.section(x,z,mesh);
+    }
     void chunk(net.minecraft.world.level.ChunkPos pos,boolean loaded){
         if(terrain!=null)terrain.coverage.change(pos,loaded);
     }
