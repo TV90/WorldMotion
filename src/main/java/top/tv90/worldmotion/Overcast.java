@@ -29,7 +29,7 @@ final class Overcast {
 
     private final Matrix4f inverseSky=new Matrix4f();
     private final Vector3f fogColor=new Vector3f();
-    private final Horizon terrain;
+    final Horizon terrain;
     Overcast(Scene scene) throws java.io.IOException {
         var s=scene.atmosphere;
         harbour=s.harbour();
@@ -78,11 +78,15 @@ final class Overcast {
         if(f>0||city)draw(refinery?2+f:city?1:f,GL11.GL_LEQUAL);
     }
     void ground(RenderLevelStageEvent event,ClientLevel world){
+        ground(event,world,false);
+    }
+    int ground(RenderLevelStageEvent event,ClientLevel world,boolean shareDepth){
         if(terrain!=null && event.getCamera().getFluidInCamera()==FogType.NONE){
             boolean pack=ShaderPacks.active();
             if(pack)copyColor(false);
-            terrain.draw(event,fogColor,city?0:daylight(event.getCamera(),world),pack?capture:-1);
+            return terrain.draw(event,fogColor,city?0:daylight(event.getCamera(),world),pack?capture:-1,shareDepth);
         }
+        return -1;
     }
     void distance(ViewportEvent.RenderFog e){
         if(terrain==null || terrain.program()==null || e.getCamera().getFluidInCamera()!=FogType.NONE || e.getMode()!=net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN)return;

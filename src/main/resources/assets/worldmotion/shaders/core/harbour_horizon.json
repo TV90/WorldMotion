@@ -26,6 +26,7 @@
     {"name":"Sampler4"}
   ],
   "uniforms": [
+    {"name":"LinearDepth","type":"float","count":1,"values":[0]},
     {"name":"ShaderPack","type":"float","count":1,"values":[0]},
     {
       "name": "ChunkOrigin",

@@ -1,5 +1,6 @@
 #version 150
 uniform float ShaderPack;
+uniform float LinearDepth;
 uniform mat4 ProjMat;
 float nativeDistance(float depth,float radius){
     return radius*gl_FragCoord.w*ProjMat[3][2]/(2.*depth-1.+ProjMat[2][2]);
@@ -26,6 +27,7 @@ flat in int materialKind;
 uniform float Extent;
 out vec4 fragColor;
 void main(){
+    gl_FragDepth=LinearDepth>0.?(1./gl_FragCoord.w+(groundFace>0?.02:0.))/32768.:gl_FragCoord.z;
     vec2 footprint=fwidth(facade);
     // Ground can be missing even inside received columns. Fill only clear pixels,
     // including at the outer edge of the chunk mask. Keep destroyed props hidden.

@@ -181,7 +181,29 @@ public final class WorldMotion {
         }
         private static final org.joml.Matrix4f packView=new org.joml.Matrix4f();
         private static boolean haveView;
-        @SubscribeEvent public static void draw(RenderLevelStageEvent event){
+        private static boolean requested,groundDrawn;
+        private static int depth=-1;
+
+        /** Called by remote renderers after the sky pass. Never reuse another camera's depth. */
+        public static void requestTerrainDepth(){
+            requested=true;
+        }
+        public static int terrainDepth(){
+            return level==Minecraft.getInstance().level && enabled && stage!=null ? depth : -1;
+        }
+        public static boolean hasTerrain(){
+            return enabled && stage!=null && stage.sky!=null && stage.sky.terrain!=null
+                    && level==Minecraft.getInstance().level;
+        }
+        public static net.minecraft.world.phys.Vec3 terrainHit(net.minecraft.world.phys.Vec3 from,net.minecraft.world.phys.Vec3 to){
+            return hasTerrain()?stage.sky.terrain.raycast(level,from,to):null;
+        }
+        @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+        public static void draw(RenderLevelStageEvent event){
+            if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY){
+                requested=groundDrawn=false;
+                depth=-1;
+            }
             var mc=Minecraft.getInstance();
             if(stage==null || !enabled || level!=mc.level)return;
             var phase=event.getStage();
@@ -218,7 +240,13 @@ public final class WorldMotion {
                 return;
             }
             if(phase==RenderLevelStageEvent.Stage.AFTER_SKY && stage.sky!=null)stage.sky.sky(event,level);
-            if(phase==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && stage.sky!=null)stage.sky.ground(event,level);
+            // Capture solid terrain before vehicles. Some replacement chunk renderers skip the cutout event.
+            if(requested && !groundDrawn && hasTerrain() &&
+                    (phase==RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || phase==RenderLevelStageEvent.Stage.AFTER_ENTITIES)){
+                depth=stage.sky.ground(event,level,true);
+                groundDrawn=true;
+            }
+            if(phase==RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && !groundDrawn && stage.sky!=null)stage.sky.ground(event,level);
             if(phase==RenderLevelStageEvent.Stage.AFTER_PARTICLES)stage.render(event);
         }
         @SubscribeEvent public static void commands(RegisterClientCommandsEvent event){
