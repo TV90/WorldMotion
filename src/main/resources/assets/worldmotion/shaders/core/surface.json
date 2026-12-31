@@ -4,6 +4,7 @@
  "attributes":["Position","Color"],"samplers":[{"name":"Sampler0"},{"name":"Sampler1"},{"name":"Sampler2"},{"name":"Sampler3"},{"name":"Sampler4"}],
  "uniforms":[
   {"name":"FieldWaterY","type":"float","count":1,"values":[32768]},
+  {"name":"MinSection","type":"float","count":1,"values":[0]},
   {"name":"ChunkOrigin","type":"float","count":2,"values":[0,0]},
   {"name":"ShaderPack","type":"float","count":1,"values":[0]},
   {"name":"River","type":"float","count":1,"values":[0]},

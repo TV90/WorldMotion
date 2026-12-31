@@ -1,5 +1,4 @@
 #version 150
-uniform float ShaderPack;
 in vec3 Position;
 in vec4 Color;
 uniform mat4 ModelViewMat, ProjMat;
@@ -28,7 +27,6 @@ void main(){
     worldXZ=Position.xz;
     gl_Position=ProjMat*eye;
     gl_Position.z=min(gl_Position.z,gl_Position.w+.5*ProjMat[3][2])+(building?.00012:.00065);
-    if(ShaderPack>0.)gl_Position.z+=.38*ProjMat[3][2];
     sky=texelFetch(Sampler2,ivec2(0,15),0).rgb;
     vec3 lit=Color.rgb*(kind==2?vec3(1.):sky);
     if(!building)lit*=1.+.18*Range.y*smoothstep(.45,.72,Color.r)*(1.-smoothstep(400.,900.,d));

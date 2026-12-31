@@ -272,6 +272,7 @@ final class Horizon implements AutoCloseable {
         var s=resolve;
         s.setSampler("DistantColor",distant.getColorTextureId());
         s.setSampler("DistantDepth",distant.getDepthTextureId());
+        s.setSampler("SceneDepth",sceneDepth);
         s.safeGetUniform("Projection").set(projection);
         s.safeGetUniform("PackBias").set(packColor<0?0f:.38f);
         RenderSystem.disableBlend();
@@ -364,6 +365,7 @@ final class Horizon implements AutoCloseable {
             if(!harbour){
                 s.safeGetUniform("River").set(seamless?1f:0f);
                 s.safeGetUniform("FieldWaterY").set(fieldWaterY);
+                s.safeGetUniform("MinSection").set((float)mc.level.getMinSection());
                 coverage.bind(s);
             }
             s.apply();

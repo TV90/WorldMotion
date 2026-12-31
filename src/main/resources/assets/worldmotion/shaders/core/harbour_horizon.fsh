@@ -2,6 +2,11 @@
 uniform float ShaderPack;
 uniform float LinearDepth;
 uniform mat4 ProjMat;
+// A missing depth copy can sample zero. A cleared D24 texel can round just below one.
+// Keep the hardware depth test active even when the snapshot is unusable.
+bool nativeDepth(float z){
+    return z>0. && z<1.-2./16777215.;
+}
 float nativeDistance(float depth,float radius){
     return radius*gl_FragCoord.w*ProjMat[3][2]/(2.*depth-1.+ProjMat[2][2]);
 }
@@ -46,7 +51,8 @@ void main(){
     if(ShaderPack>0.){
         float z=texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r;
         float radius=length(p3-Eye);
-        if(z<1.){
+        if(nativeDepth(z)){
+            if(LinearDepth<=0.)gl_FragDepth+=.19*ProjMat[3][2]*gl_FragCoord.w;
             float nativeR=nativeDistance(z,radius);
             // Packs can fade solids completely into their sky at the vanilla
             // far clip. Cross-fade the last few chunks, respecting occluders.
@@ -55,7 +61,7 @@ void main(){
         }else if(groundFace==0 && radius<.52*Range.x && nativeSection(p3))discard;
     }else if(groundFace==0){
         if(nativeSection(p3))discard;
-    }else if(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r<1.)discard;
+    }else if(nativeDepth(texelFetch(Sampler3,ivec2(gl_FragCoord.xy),0).r))discard;
     vec3 rgb=tint.rgb;
     if(origin.x>=0){
         // The facade repeats in world block coordinates, independent of which quads were merged.
@@ -86,7 +92,7 @@ void main(){
         vec3 air=mix(Haze,texelFetch(Sampler4,pixel,0).rgb,.13);
         float distanceXZ=length(worldXZ-Eye.xz);
         float veil=.11+.55*smoothstep(230.,2800.,distanceXZ);
-        if(texelFetch(Sampler3,pixel,0).r<1.)veil=0.;
+        if(nativeDepth(texelFetch(Sampler3,pixel,0).r))veil=0.;
         fragColor=vec4(mix(texelFetch(Sampler4,pixel,0).rgb,mix(rgb,air,veil),opacity),1.);
         return;
     }

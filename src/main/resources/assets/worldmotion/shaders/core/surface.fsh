@@ -8,6 +8,7 @@ uniform sampler2D Sampler3,Sampler4;
 uniform vec3 Weather,Eye,Area,Water,Haze,SunDir;
 uniform sampler2D Sampler0,Sampler1;
 uniform float FieldWaterY;
+uniform float MinSection;
 uniform vec2 ChunkOrigin;
 uniform float River;
 in vec3 world,light;
@@ -78,6 +79,7 @@ vec3 riverLight(vec3 ray,vec2 q,float d,float px,vec2 ripple,float day,float t){
     return mix(night,water,day);
 }
 void main(){
+    gl_FragDepth=gl_FragCoord.z;
     vec3 delta=world-Eye;
     float d=length(delta.xz),day=Weather.y,t=Weather.x;
     vec3 ray=normalize(delta);
@@ -103,19 +105,27 @@ void main(){
         float reach=max(d,abs(delta.y));
         // A missing chunk during flight must not cut out a whole field.
         float nearLimit=min(32.,Weather.z*.45);
-        if(reach<nearLimit)discard;
         ivec2 tile=ivec2(floor(p/16.)-ChunkOrigin);
-        int side=textureSize(Sampler1,0).x;
-        if(all(greaterThanEqual(tile,ivec2(0))) && all(lessThan(tile,ivec2(side))) &&
-           texelFetch(Sampler1,tile,0).r>.5)
-            fieldFade=smoothstep(max(nearLimit,Weather.z-40.),max(nearLimit+4.,Weather.z-14.),reach);
+        ivec2 dims=textureSize(Sampler1,0);
+        int index=int(floor(world.y/16.)-MinSection);
+        if(index>=0 && all(greaterThanEqual(tile,ivec2(0))) && all(lessThan(tile,ivec2(dims.x))) &&
+           texelFetch(Sampler1,tile,0).r>.5){
+            tile.y+=dims.x*(1+index/32);
+            if(tile.y<dims.y){
+                int bits=int(texelFetch(Sampler1,tile,0)[(index/8)%4]*255.+.5);
+                if((bits & (1<<(index%8)))!=0)
+                    fieldFade=smoothstep(max(nearLimit,Weather.z-40.),max(nearLimit+4.,Weather.z-14.),reach);
+            }
+        }
         if(fieldFade<=0.)discard;
     }
     ivec2 pixel=ivec2(gl_FragCoord.xy);
     float z=ShaderPack>0.?texelFetch(Sampler3,pixel,0).r:1.;
-    bool resident=z<1.;
+    // Match the horizon pass for missing and far-clear depth snapshots.
+    bool resident=z>0. && z<1.-2./16777215.;
     float nativeR=resident?nativeDistance(z,length(delta)):0.;
     if(resident && (nativeR<.52*Weather.z || length(delta)>nativeR*1.01+.45))discard;
+    if(resident)gl_FragDepth+=.19*ProjMat[3][2]*gl_FragCoord.w;
     bool city=Area.z>0.;
     vec2 q=mat2(.965,.262,-.262,.965)*p;
     float px=length(fwidth(p));

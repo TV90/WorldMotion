@@ -58,6 +58,7 @@ vec2 lampAt(vec2 p){
     return p+vec2(100.);
 }
 void main(){
+    gl_FragDepth=gl_FragCoord.z;
     vec3 delta=world-Eye;
     float d=length(delta.xz),day=Weather.y,t=Weather.x;
     vec3 ray=normalize(delta);
@@ -88,9 +89,11 @@ void main(){
     if(delta.y>=0.)discard;
     ivec2 pixel=ivec2(gl_FragCoord.xy);
     float z=ShaderPack>0.?texelFetch(Sampler3,pixel,0).r:1.;
-    bool resident=z<1.;
+    // Match the horizon pass for missing and far-clear depth snapshots.
+    bool resident=z>0. && z<1.-2./16777215.;
     float nativeR=resident?nativeDistance(z,length(delta)):0.;
     if(resident && (nativeR<.52*Weather.z || length(delta)>nativeR*1.01+.45))discard;
+    if(resident)gl_FragDepth+=.19*ProjMat[3][2]*gl_FragCoord.w;
     bool city=Area.z>0.;
     vec2 q=mat2(.965,.262,-.262,.965)*p;
     float px=length(fwidth(p));

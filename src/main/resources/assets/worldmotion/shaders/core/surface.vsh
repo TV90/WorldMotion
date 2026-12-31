@@ -1,5 +1,4 @@
 #version 150
-uniform float ShaderPack;
 in vec3 Position;
 in vec4 Color;
 uniform mat4 ModelViewMat,ProjMat;
@@ -24,5 +23,4 @@ void main(){
     }
     gl_Position=ProjMat*ModelViewMat*vec4(world,1.);
     gl_Position.z=min(gl_Position.z,gl_Position.w+.5*ProjMat[3][2])-.00011;
-    if(ShaderPack>0. && Color.a<.1)gl_Position.z+=.38*ProjMat[3][2];
 }
